@@ -1,0 +1,92 @@
+# Developing Brewlog
+
+The short version of everything the README keeps out of the way.
+
+## Requirements
+
+- Flutter 3.50.x stable (Dart 3.14). `flutter --version` should match.
+- Nothing else: no backend, no database, no API keys.
+
+## Run it
+
+```bash
+flutter pub get
+flutter run                  # device or emulator (Android, web, desktop)
+flutter run -d chrome        # browser
+flutter analyze && flutter test
+```
+
+## Build
+
+```bash
+flutter build apk --release        # Android (needs JDK 17 + Android SDK)
+flutter build appbundle --release  # Play Store bundle
+flutter build web --release        # web export in build/web
+node tool/hash_entrypoint.mjs      # rename main.dart.js -> main.<hash>.js
+bun run server.ts                  # serve build/web on 127.0.0.1:8088
+```
+
+`tool/hash_entrypoint.mjs` exists because Flutter emits an un-versioned `main.dart.js`; hashing
+it after each build stops a CDN (Cloudflare) from serving a stale app after a redeploy.
+`server.ts` sends `no-cache` for everything except `/canvaskit/`.
+
+## Where things live
+
+```
+lib/
+  main.dart            entry point, theme + light/dark/auto wiring, 430 px cap on wide screens
+  theme.dart           BrewColors ThemeExtension (design tokens) + text styles + page transitions
+  models.dart          Entry, Bean, AppSettings, seed data, method/roast/process lists
+  store.dart           AppStore (ChangeNotifier) + StoreScope (InheritedNotifier)
+  fmt.dart             rupiah/date formatting
+  screens/             shell (nav, scaffold, quick add) + one file per screen
+  widgets/             common widgets + CustomPainter charts (heatmap, bars, line, donut, stack)
+assets/
+  img/                 coffee photography from the design file
+  fonts/               Plus Jakarta Sans (400/500/600/700), instanced from the variable font
+tool/hash_entrypoint.mjs
+server.ts
+test/widget_test.dart
+docs/screenshots/
+```
+
+## Design system
+
+Tokens come straight from the `.pen` file and live in `lib/theme.dart`: `bg #F7F5F0`,
+`surface #FFFFFF`, `primary #245C40`, `espresso #30241C`, `sage #A8BBA3`, `caramel #C49A6C`,
+`border #E8E5DE`, `muted #78716C`, plus `primarySoft`, `caramelSoft`, `surfaceMuted`, the
+`heat0..heat4` scale, `star`, `danger`, and the dark counterpart of every one of them.
+
+Typography is a single family, Plus Jakarta Sans: 700 for display (34/31/30), 600 for labels
+and buttons, 500/400 for body. Text styles live in `ThemeData.textTheme`; the shared family
+constant is `kUi` / `kDisplay`.
+
+Page transitions: `BrewPageTransitionsBuilder` in `theme.dart` (short slide + fade for pushed
+routes) and `fadeThroughRoute` in `screens/shell.dart` (cross fade for bottom nav tabs).
+
+## State and storage
+
+One `AppStore extends ChangeNotifier`, exposed through `StoreScope` (`of(context)` to read and
+rebuild, `read(context)` to write). Persisted as one JSON document in `shared_preferences` under
+`brewlog-v1`. First launch seeds demo data relative to today, so charts are never empty.
+
+## CI and releases
+
+- `.github/workflows/ci.yml` on every push / PR: analyze (`--no-fatal-infos`), test, build web
+  (+ hash entrypoint, upload artifact `brewlog-web`), build Android APK (upload artifact
+  `brewlog-apk`).
+- `.github/workflows/release.yml` on any `v*` tag (or manual dispatch): verify, build APK, AAB
+  and web zip, publish a GitHub Release with all three assets.
+
+```bash
+git tag v1.0.1 && git push origin v1.0.1
+```
+
+## Known gaps
+
+- No cloud sync or accounts: data is local to the device.
+- No import/export of the journal yet (the Settings row is a placeholder).
+- Reminder and low-stock toggles are stored but not wired to notifications.
+- Sticker compositions are not persisted to the entry yet.
+- Search icons in Journal and Beans are not wired.
+- Android release builds are signed with the debug key; a real keystore is still needed.

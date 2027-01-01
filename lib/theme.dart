@@ -130,8 +130,45 @@ extension BrewCtx on BuildContext {
   BrewColors get c => Theme.of(this).extension<BrewColors>()!;
 }
 
-const kDisplay = 'Playfair Display';
-const kUi = 'Inter';
+const kDisplay = 'Plus Jakarta Sans';
+const kUi = 'Plus Jakarta Sans';
+
+/// Soft slide + fade for pushed routes. Replaces the platform zoom "pop"
+/// (Android 14 predictive-back zoom, web default) with something calmer.
+class BrewPageTransitionsBuilder extends PageTransitionsBuilder {
+  const BrewPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(begin: const Offset(0.045, 0), end: Offset.zero).animate(curved),
+        child: child,
+      ),
+    );
+  }
+}
+
+const kPageTransitions = PageTransitionsTheme(builders: {
+  TargetPlatform.android: BrewPageTransitionsBuilder(),
+  TargetPlatform.iOS: BrewPageTransitionsBuilder(),
+  TargetPlatform.macOS: BrewPageTransitionsBuilder(),
+  TargetPlatform.linux: BrewPageTransitionsBuilder(),
+  TargetPlatform.windows: BrewPageTransitionsBuilder(),
+  TargetPlatform.fuchsia: BrewPageTransitionsBuilder(),
+});
 
 ThemeData _base(BrewColors c, Brightness b) {
   final base = ThemeData(
@@ -142,12 +179,13 @@ ThemeData _base(BrewColors c, Brightness b) {
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
     dividerColor: c.border,
+    pageTransitionsTheme: kPageTransitions,
   );
   final text = base.textTheme.apply(bodyColor: c.espresso, displayColor: c.espresso).copyWith(
-        displayLarge: TextStyle(fontFamily: kDisplay, fontSize: 33, height: 1.05, letterSpacing: -0.5, color: c.espresso, fontWeight: FontWeight.w400),
-        displayMedium: TextStyle(fontFamily: kDisplay, fontSize: 30, height: 1.1, letterSpacing: -0.4, color: c.espresso),
-        headlineMedium: TextStyle(fontFamily: kDisplay, fontSize: 24, height: 1.15, color: c.espresso),
-        headlineSmall: TextStyle(fontFamily: kDisplay, fontSize: 20, height: 1.2, color: c.espresso),
+        displayLarge: TextStyle(fontFamily: kDisplay, fontSize: 34, height: 1.05, letterSpacing: -0.5, color: c.espresso, fontWeight: FontWeight.w700),
+        displayMedium: TextStyle(fontFamily: kDisplay, fontSize: 30, height: 1.08, letterSpacing: -0.3, color: c.espresso, fontWeight: FontWeight.w700),
+        headlineMedium: TextStyle(fontFamily: kDisplay, fontSize: 23, height: 1.15, letterSpacing: -0.2, color: c.espresso, fontWeight: FontWeight.w700),
+        headlineSmall: TextStyle(fontFamily: kDisplay, fontSize: 20, height: 1.2, letterSpacing: -0.2, color: c.espresso, fontWeight: FontWeight.w700),
         titleMedium: TextStyle(fontFamily: kUi, fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: -0.1, color: c.espresso),
         bodyMedium: TextStyle(fontFamily: kUi, fontSize: 14, height: 1.45, color: c.espresso),
         bodySmall: TextStyle(fontFamily: kUi, fontSize: 12, height: 1.4, color: c.muted),

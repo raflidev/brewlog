@@ -1,11 +1,11 @@
 {
-    "name": "brewlog",
-    "short_name": "brewlog",
+    "name": "Brewlog",
+    "short_name": "Brewlog",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7F5F0",
+    "theme_color": "#245C40",
+    "description": "A quiet coffee journal: log brews and cafe cups, track your beans, see what coffee costs.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -13,8 +13,32 @@ import 'add_bean_screen.dart';
 import 'entry_detail_screen.dart';
 import '../store.dart';
 
+/// Tab-level navigation. A cross fade with a hair of scale, no zoom, and no
+/// route stacking: switching tabs should feel like turning a page, not a pop.
+Route<T> fadeThroughRoute<T>(Widget page) {
+  return PageRouteBuilder<T>(
+    transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    pageBuilder: (_, __, ___) => page,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.985, end: 1).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 void goTab(BuildContext context, Widget page) {
-  Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => page), (r) => false);
+  Navigator.of(context).pushAndRemoveUntil(fadeThroughRoute(page), (r) => false);
 }
 
 class ScreenScaffold extends StatelessWidget {
