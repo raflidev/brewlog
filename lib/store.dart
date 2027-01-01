@@ -7,7 +7,8 @@ import 'persistence_stub.dart' if (dart.library.io) 'persistence_io.dart' as sto
 
 /// Current on-disk payload shape. Bump it whenever the JSON gains a field a
 /// reader must understand; older payloads (no schemaVersion) are schema v1.
-const kDataSchemaVersion = 2;
+/// v3 adds the optional `photos` gallery to entries.
+const kDataSchemaVersion = 3;
 
 /// Prefs key kept from the first release. It stays the web store and the
 /// mirror copy on phones, so the old payload remains readable forever.
@@ -175,6 +176,15 @@ class AppStore extends ChangeNotifier {
     final idx = entries.indexWhere((e) => e.id == id);
     if (idx >= 0) {
       entries[idx].favorite = !entries[idx].favorite;
+      notifyListeners();
+      persist();
+    }
+  }
+
+  void updateEntry(String id, void Function(Entry e) change) {
+    final idx = entries.indexWhere((e) => e.id == id);
+    if (idx >= 0) {
+      change(entries[idx]);
       notifyListeners();
       persist();
     }

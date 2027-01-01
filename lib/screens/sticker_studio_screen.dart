@@ -57,7 +57,7 @@ class _StickerStudioScreenState extends State<StickerStudioScreen> {
               height: 452,
               child: Stack(children: [
                 const Positioned.fill(child: ColoredBox(color: Color(0xFF0E0B09))),
-                Center(child: ClipRRect(borderRadius: BorderRadius.circular(22), child: NetworkOrAssetImage(e.image, width: 285, height: 356))),
+                Center(child: ClipRRect(borderRadius: BorderRadius.circular(22), child: NetworkOrAssetImage(e.cover, width: 285, height: 356))),
                 Positioned(
                   left: 58,
                   top: 63,
@@ -217,12 +217,13 @@ class _StickerStudioScreenState extends State<StickerStudioScreen> {
                   child: Container(
                     width: size,
                     height: size,
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFFFFDF9), width: 6),
+                      color: const Color(0xFFFFFDF9),
                       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 12))],
-                      image: DecorationImage(image: AssetImage(e.image), fit: BoxFit.cover),
                     ),
+                    child: ClipOval(child: NetworkOrAssetImage(e.cover)),
                   ),
                 ),
               ]),
@@ -259,7 +260,7 @@ class _StickerStudioScreenState extends State<StickerStudioScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(color: c.surfaceMuted, borderRadius: BorderRadius.circular(14)),
               child: Row(children: [
-                ClipOval(child: NetworkOrAssetImage(e.image, width: 34, height: 34)),
+                ClipOval(child: NetworkOrAssetImage(e.cover, width: 34, height: 34)),
                 const SizedBox(width: 10),
                 Text('Cup sticker', style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.espresso)),
               ]),

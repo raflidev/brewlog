@@ -213,7 +213,7 @@ class _JournalScreenState extends State<JournalScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: Stack(fit: StackFit.expand, children: [
-                NetworkOrAssetImage(e.image),
+                NetworkOrAssetImage(e.cover),
                 DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, const Color(0xDD08100B)], stops: const [0.3, 1]))),
                 Positioned(top: 10, left: 10, child: Pill(e.kind == 'brew' ? 'HOME BREW' : 'CAFÉ', tone: PillTone.glass, fontSize: 9)),
                 Positioned(top: 10, right: 10, child: Pill(e.rating.toStringAsFixed(1), tone: PillTone.glass, fontSize: 10, leading: const Icon(Icons.star_rounded, size: 10, color: Color(0xFF8A6A1F)))),
@@ -275,7 +275,7 @@ class _JournalScreenState extends State<JournalScreen> {
                   top: _trayLayout[i].$2 * scale,
                   child: GestureDetector(
                     onTap: () => _openStickerDetail(context, picks[i]),
-                    child: _sticker(picks[i].image, _trayLayout[i].$3 * scale, square: false),
+                    child: _sticker(picks[i].cover, _trayLayout[i].$3 * scale, square: false),
                   ),
                 ),
             ]),
@@ -307,7 +307,7 @@ class _JournalScreenState extends State<JournalScreen> {
           );
       return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          ClipOval(child: NetworkOrAssetImage(e.image, width: 62, height: 62)),
+          ClipOval(child: NetworkOrAssetImage(e.cover, width: 62, height: 62)),
           const SizedBox(width: 11),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -368,12 +368,16 @@ class _JournalScreenState extends State<JournalScreen> {
   Widget _sticker(String src, double size, {required bool square}) => Container(
         width: size,
         height: size,
+        padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(square ? 16 : 999),
-          border: Border.all(color: const Color(0xFFFFFDF9), width: 5),
+          shape: square ? BoxShape.rectangle : BoxShape.circle,
+          borderRadius: square ? BorderRadius.circular(16) : null,
+          color: const Color(0xFFFFFDF9),
           boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8))],
-          image: DecorationImage(image: AssetImage(src), fit: BoxFit.cover),
         ),
+        child: square
+            ? ClipRRect(borderRadius: BorderRadius.circular(11), child: NetworkOrAssetImage(src))
+            : ClipOval(child: NetworkOrAssetImage(src)),
       );
 
   // ── Carousel ──────────────────────────────────────────────
@@ -404,7 +408,7 @@ class _JournalScreenState extends State<JournalScreen> {
                   SizedBox(
                     height: 190,
                     child: Stack(fit: StackFit.expand, children: [
-                      NetworkOrAssetImage(e.image),
+                      NetworkOrAssetImage(e.cover),
                       Positioned(top: 12, right: 12, child: Pill(rp(e.price), tone: PillTone.glass)),
                     ]),
                   ),

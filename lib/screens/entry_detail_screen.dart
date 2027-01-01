@@ -4,6 +4,7 @@ import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/photo_gallery.dart';
 import 'shell.dart';
 import 'log_brew_screen.dart';
 import 'log_cafe_screen.dart';
@@ -62,7 +63,25 @@ class EntryDetailScreen extends StatelessWidget {
           ]),
         ]),
         const SizedBox(height: 16),
-        ClipRRect(borderRadius: BorderRadius.circular(22), child: NetworkOrAssetImage(e.image, width: double.infinity, height: 250)),
+        ClipRRect(borderRadius: BorderRadius.circular(22), child: NetworkOrAssetImage(e.cover, width: double.infinity, height: 250)),
+        if (e.kind == 'brew') ...[
+          const SizedBox(height: 12),
+          CardBox(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                const Eyebrow('PHOTOS'),
+                Text(e.photos.isEmpty ? 'Optional' : '${e.photos.length} photo${e.photos.length == 1 ? '' : 's'}', style: TextStyle(fontSize: 11, color: c.muted)),
+              ]),
+              const SizedBox(height: 10),
+              PhotoGalleryEditor(
+                photos: e.photos,
+                onChanged: (v) => store.updateEntry(e.id, (x) => x.photos = v),
+                emptyText: 'No photos yet — add one any time.',
+              ),
+            ]),
+          ),
+        ],
         const SizedBox(height: 16),
         Row(children: [
           Expanded(child: _stat(context, 'PAID', rp(e.price))),

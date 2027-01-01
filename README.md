@@ -67,9 +67,10 @@ Adding a bag shows the cost per gram, cost per brew and servings before you save
 ### Logging
 **Log a brew** walks through the bean, the method (V60, Immersion, AeroPress, French Press,
 Espresso, Cold Brew, Clever Dripper, or your own), dose, water, time, temperature, extras, a
-rating and notes. Brewing deducts stock from the bag for you. **Log a café** records the café,
-place, price, rating and photo. Either entry can be opened later to read the whole story of
-that cup, log it again, or turn it into a sticker.
+rating and notes. Photos are optional: attach a gallery while logging, or open the saved brew
+later to add or remove photos without re-logging it. Brewing deducts stock from the bag for you.
+**Log a café** records the café, place, price, rating and photo. Either entry can be opened later
+to read the whole story of that cup, log it again, or turn it into a sticker.
 
 ### Sticker studio
 Brewlog crops and cuts out the cup for you. A short auto crop screen confirms cup detected,

@@ -39,7 +39,8 @@ it after each build stops a CDN (Cloudflare) from serving a stale app after a re
 
 The web build has a Playwright suite in `e2e/` that drives the app through Flutter's semantic
 tree (roles and labels, the same tree a screen reader sees). It covers the dashboard and tabs,
-logging a brew (bean picker, stock deduction, monthly total, reload persistence), logging a café,
+logging a brew (bean picker, stock deduction, monthly total, reload persistence), optional brew
+photos attached at log time or added/removed later, logging a café,
 adding beans, journal filters/search/swipe-delete undo, entry detail (favorite, sticker studio),
 the appearance switch, profile edit, clipboard backup/restore, CSV export and the 430 px wide
 screen cap. Each test starts with fresh storage and fails on browser errors; expectations are
@@ -100,6 +101,14 @@ routes) and `fadeThroughRoute` in `screens/shell.dart` (cross fade for bottom na
 One `AppStore extends ChangeNotifier`, exposed through `StoreScope` (`of(context)` to read and
 rebuild, `read(context)` to write). Persisted as one JSON document in `shared_preferences` under
 `brewlog-v1`. First launch seeds demo data relative to today, so charts are never empty.
+
+Brew entries carry an optional `photos` gallery (schema v3). Photos are picked with
+`image_picker` (gallery/file picker, multi-select) and stored inline on the entry as compressed
+JPEG data URIs: `lib/photos.dart` passes small JPEGs through and otherwise resizes to 960 px /
+quality 72, with at most 8 photos per entry. That keeps the single JSON document small enough
+for web `localStorage`; on web the browser storage quota is the practical ceiling (a few dozen
+photos), so heavy galleries should be backed up/exported. iOS needs
+`NSPhotoLibraryUsageDescription` in `Info.plist`.
 
 ## CI and releases
 

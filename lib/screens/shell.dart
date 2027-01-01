@@ -350,7 +350,7 @@ class EntryRow extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
       radius: 18,
       child: Row(children: [
-        NetworkOrAssetImage(entry.image, width: 52, height: 52, radius: BorderRadius.circular(14)),
+        NetworkOrAssetImage(entry.cover, width: 52, height: 52, radius: BorderRadius.circular(14)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

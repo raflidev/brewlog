@@ -314,7 +314,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 10),
           Text('Tempel JSON hasil "Backup data". Data di perangkat ini akan diganti, salinan sebelumnya disimpan otomatis.', style: TextStyle(fontSize: 12.5, height: 1.4, color: c.muted)),
           const SizedBox(height: 14),
-          AppTextField(controller: ctrl, hint: '{ "schemaVersion": 2, ... }', maxLines: 6),
+          AppTextField(controller: ctrl, hint: '{ "schemaVersion": 3, ... }', maxLines: 6),
           if (message != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(message!, style: TextStyle(fontSize: 12, color: c.danger))),
           const SizedBox(height: 16),
           Btn(label: 'Pulihkan', block: true, icon: Icons.restore_rounded, onTap: () {

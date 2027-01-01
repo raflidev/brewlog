@@ -304,7 +304,7 @@ class _RecentCard extends StatelessWidget {
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 14, offset: const Offset(0, 6))]),
         clipBehavior: Clip.antiAlias,
         child: Stack(fit: StackFit.expand, children: [
-          NetworkOrAssetImage(entry.image),
+          NetworkOrAssetImage(entry.cover),
           DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, const Color(0xE00A110C)]))),
           Positioned(top: 10, right: 10, child: Pill(rp(entry.price), tone: PillTone.glass)),
           Positioned(left: 12, right: 12, bottom: 12, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -104,6 +104,10 @@ class Entry {
   bool favorite;
   List<String> extras;
 
+  /// Optional gallery, added at log time or later. Each item is either a
+  /// compressed inline data URI or an existing asset/http path.
+  List<String> photos;
+
   Entry({
     required this.id,
     required this.kind,
@@ -126,9 +130,13 @@ class Entry {
     required this.image,
     this.favorite = false,
     this.extras = const [],
+    this.photos = const [],
   });
 
   int get cups => kind == 'brew' ? 1 : (qty ?? 1);
+
+  /// First gallery photo when present, otherwise the entry's built-in image.
+  String get cover => photos.isNotEmpty ? photos.first : image;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -152,6 +160,7 @@ class Entry {
         'image': image,
         'favorite': favorite,
         'extras': extras,
+        'photos': photos,
       };
 
   static Entry fromJson(Map<String, dynamic> j) => Entry(
@@ -176,6 +185,7 @@ class Entry {
         image: j['image'] as String,
         favorite: j['favorite'] as bool? ?? false,
         extras: ((j['extras'] as List?) ?? const []).map((e) => e.toString()).toList(),
+        photos: ((j['photos'] as List?) ?? const []).map((e) => e.toString()).toList(),
       );
 }
 
