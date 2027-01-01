@@ -92,7 +92,13 @@ reminders, units and a profile card. Everything is saved on the device.
 ## Good to know
 
 - **Private by default.** Everything lives on your phone. No sign-up, no cloud, no analytics.
-- **Works offline.** Log a cup on the train; the numbers are already on your device.
+- **Works offline.** Log a cup on the train; the numbers are already on your device. Writes are
+  double-buffered and schema-versioned, so app updates never wipe your log.
+- **Backup and restore.** Settings → *Backup data* copies your whole journal as JSON; paste it back
+  under *Pulihkan dari backup* after a reinstall or on a new phone.
+- **Updates from inside the app.** Android builds check GitHub Releases from Settings, verify the
+  APK's SHA-256 checksum, and open the system installer. Details and the threat model:
+  [docs/security.md](docs/security.md).
 - **Light and dark.** The whole app has a dark theme that follows your system, or you can pin it.
 - **Made from a design, not a template.** Layout, colour and type come from
   [brewlog-coffee-journal.pen](https://pen.dev), a pen.dev design file.
@@ -102,8 +108,10 @@ reminders, units and a profile card. Everything is saved on the device.
 ## Get Brewlog
 
 - **Android:** download the latest APK from the
-  [Releases page](https://github.com/raflidev/brewlog/releases). (The build is signed with a dev
-  key for now, so Android will ask you to allow installing from this source.)
+  [Releases page](https://github.com/raflidev/brewlog/releases). Builds from v1.1.0 are signed with
+  the project release key; Android will ask once to allow installing from this source, and later
+  updates install in place from Settings. Older v1.0.1 installs were debug-signed: back up first,
+  then reinstall (see [docs/security.md](docs/security.md)).
 - **Web:** the release also ships a `brewlog-vX.Y.Z-web.zip` bundle you can host anywhere.
 - **iPhone:** not available yet.
 - **From source:** see [DEVELOPING.md](DEVELOPING.md) for the three commands it takes.

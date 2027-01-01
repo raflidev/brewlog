@@ -49,3 +49,5 @@ app.*.map.json
 
 # local build artifacts / CI downloads
 /dist/
+android/key.properties
+android/app/*.jks

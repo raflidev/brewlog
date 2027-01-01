@@ -1,27 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:brewlog/main.dart';
 import 'package:brewlog/screens/root_shell.dart';
+import 'package:brewlog/store.dart';
+import 'package:brewlog/theme.dart';
+
+import 'helpers.dart';
 
 void main() {
-  setUpAll(() async {
-    // Widget tests default to the square Ahem font, which makes every label
-    // overflow. Load the app font so layout matches what users see.
-    final loader = FontLoader('Plus Jakarta Sans');
-    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      loader.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'));
-    }
-    await loader.load();
-  });
+  setUpAll(loadTestFonts);
 
   Future<void> boot(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
+    usePhoneViewport(tester);
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const BrewlogApp());
+    final store = AppStore(backupFile: const NoBackupFile());
+    await store.init();
+    // The auth gate is bypassed here: these tests cover the shell itself.
+    await tester.pumpWidget(StoreScope(store: store, child: MaterialApp(theme: brewLight(), home: const RootShell())));
     await tester.pumpAndSettle();
   }
 
