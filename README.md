@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/raflidev/brewlog/actions/workflows/ci.yml/badge.svg)](https://github.com/raflidev/brewlog/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-3.50.4-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![Live web](https://img.shields.io/badge/live-brewlog.nzmj.my.id-245C40)](https://brewlog.nzmj.my.id)
+[![Release](https://img.shields.io/github/v/release/raflidev/brewlog?color=245C40)](https://github.com/raflidev/brewlog/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-245C40)](LICENSE)
 
 </div>
@@ -24,8 +24,8 @@ costs. It was built from a
 [pen.dev](https://pen.dev) design document (`brewlog-coffee-journal.pen`) — the palette,
 typography, spacing and every screen below come from that file, not from a template.
 
-Runs as a **Flutter app** (Android + Web). The web build is live at
-**[brewlog.nzmj.my.id](https://brewlog.nzmj.my.id)**.
+Runs as a **Flutter app** (Android + Web); `flutter build web` produces a deployable
+web bundle, and the Android build ships as a release APK.
 
 ---
 
@@ -207,6 +207,17 @@ docs/screenshots/    the screenshots in this README
 2. **build web** — `flutter build web --release` + `node tool/hash_entrypoint.mjs`,
    uploads `build/web` as an artifact.
 3. **build android** — `flutter build apk --release`, uploads the APK as an artifact.
+
+## Releases
+
+`.github/workflows/release.yml` runs on every `v*` tag (or manually via *Run workflow*):
+it verifies the code, builds the release **APK**, **AAB** and the **web zip**, and
+publishes them on a GitHub Release.
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
 
 ## Roadmap / known gaps
 
