@@ -44,68 +44,174 @@ class FloatingNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    Widget item(int i, IconData icon, String label) {
-      final on = i == index;
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: on,
-          child: InkWell(
-            onTap: () => onSelect(i),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                width: 42,
-                height: 34,
-                decoration: BoxDecoration(color: on ? c.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(12)),
-                child: AnimatedScale(
-                  scale: on ? 1.08 : 1,
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOut,
-                  child: Icon(icon, size: 20, color: on ? c.primary : c.muted),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(label, style: TextStyle(fontFamily: kUi, fontSize: 9.5, fontWeight: FontWeight.w600, color: on ? c.primary : c.muted)),
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + bottomInset),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 358),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: c.border),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 30, offset: const Offset(0, 12))],
+            ),
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              _NavItem(icon: Icons.home_outlined, label: 'Home', active: index == 0, onTap: () => onSelect(0)),
+              _NavItem(icon: Icons.coffee_outlined, label: 'Beans', active: index == 1, onTap: () => onSelect(1)),
+              _NavAddButton(onTap: onAdd),
+              _NavItem(icon: Icons.menu_book_outlined, label: 'Journal', active: index == 3, onTap: () => onSelect(3)),
+              _NavItem(icon: Icons.bar_chart_rounded, label: 'Insights', active: index == 4, onTap: () => onSelect(4)),
             ]),
           ),
         ),
-      );
-    }
+      ),
+    );
+  }
+}
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Center(
-        child: Container(
-          width: 358,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: c.border),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 30, offset: const Offset(0, 12))],
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            item(0, Icons.home_outlined, 'Home'),
-            item(1, Icons.coffee_outlined, 'Beans'),
-            Semantics(
-              button: true,
-              label: 'Quick add',
-              child: InkWell(
-                onTap: onAdd,
-                customBorder: const CircleBorder(),
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle, boxShadow: [BoxShadow(color: c.primary.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))]),
-                  child: Icon(Icons.add_rounded, size: 24, color: c.onPrimary),
-                ),
+/// One nav target. Carries hover, pressed and focus feedback and tells assistive
+/// tech which tab is the current one ("Home, selected").
+class _NavItem extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+  const _NavItem({required this.icon, required this.label, required this.active, required this.onTap});
+
+  @override
+  State<_NavItem> createState() => _NavItemState();
+}
+
+class _NavItemState extends State<_NavItem> {
+  bool hovered = false;
+  bool focused = false;
+  bool pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final on = widget.active;
+    final tint = pressed
+        ? c.primary.withValues(alpha: 0.14)
+        : hovered
+            ? c.surfaceMuted.withValues(alpha: 0.9)
+            : Colors.transparent;
+    return Expanded(
+      child: FocusableActionDetector(
+        onShowHoverHighlight: (v) => setState(() => hovered = v),
+        onShowFocusHighlight: (v) => setState(() => focused = v),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+            widget.onTap();
+            return null;
+          }),
+        },
+        child: Semantics(
+          button: true,
+          selected: on,
+          label: on ? '${widget.label}, selected' : widget.label,
+          onTap: widget.onTap,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (_) => setState(() => pressed = true),
+            onTapUp: (_) => setState(() => pressed = false),
+            onTapCancel: () => setState(() => pressed = false),
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOut,
+              decoration: BoxDecoration(
+                color: tint,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: focused ? c.primary : Colors.transparent, width: 2),
               ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  width: 42,
+                  height: 34,
+                  decoration: BoxDecoration(color: on ? c.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(12)),
+                  child: AnimatedScale(
+                    scale: on ? 1.08 : 1,
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    child: Icon(widget.icon, size: 20, color: on ? c.primary : c.muted),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(widget.label, maxLines: 1, softWrap: false, style: TextStyle(fontFamily: kUi, fontSize: 9.5, fontWeight: FontWeight.w600, color: on ? c.primary : c.muted)),
+              ]),
             ),
-            item(3, Icons.menu_book_outlined, 'Journal'),
-            item(4, Icons.bar_chart_rounded, 'Insights'),
-          ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The raised add button. Hover lifts its shadow, press shrinks and tints it,
+/// keyboard focus rings it.
+class _NavAddButton extends StatefulWidget {
+  final VoidCallback onTap;
+  const _NavAddButton({required this.onTap});
+
+  @override
+  State<_NavAddButton> createState() => _NavAddButtonState();
+}
+
+class _NavAddButtonState extends State<_NavAddButton> {
+  bool hovered = false;
+  bool focused = false;
+  bool pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final fill = pressed ? Color.lerp(c.primary, c.onPrimary, 0.18)! : c.primary;
+    return FocusableActionDetector(
+      onShowHoverHighlight: (v) => setState(() => hovered = v),
+      onShowFocusHighlight: (v) => setState(() => focused = v),
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+          widget.onTap();
+          return null;
+        }),
+      },
+      child: Semantics(
+        button: true,
+        label: 'Quick add',
+        onTap: widget.onTap,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => pressed = true),
+          onTapUp: (_) => setState(() => pressed = false),
+          onTapCancel: () => setState(() => pressed = false),
+          onTap: widget.onTap,
+          child: AnimatedScale(
+            scale: pressed ? 0.94 : 1,
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOut,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: fill,
+                shape: BoxShape.circle,
+                border: focused ? Border.all(color: c.onPrimary, width: 3) : null,
+                boxShadow: [BoxShadow(color: c.primary.withValues(alpha: hovered ? 0.5 : 0.35), blurRadius: hovered ? 24 : 18, offset: Offset(0, hovered ? 10 : 8))],
+              ),
+              child: Icon(Icons.add_rounded, size: 24, color: c.onPrimary),
+            ),
+          ),
         ),
       ),
     );
