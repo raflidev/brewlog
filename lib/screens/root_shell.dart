@@ -37,9 +37,19 @@ class _RootShellState extends State<RootShell> {
   String? journalDay;
   Key journalKey = UniqueKey();
   static const _visualToTab = {0: 0, 1: 1, 3: 2, 4: 3};
+  final List<ScrollController> _scrolls = List.generate(4, (_) => ScrollController());
 
   void go(int i) {
-    if (i != tab) setState(() => tab = i);
+    if (i == tab) {
+      // Re-tapping the current tab brings the page back to the top, like
+      // every other bottom-nav app. Nothing else changes.
+      final ctrl = _scrolls[i];
+      if (ctrl.hasClients && ctrl.offset > 0) {
+        ctrl.animateTo(0, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+      }
+      return;
+    }
+    setState(() => tab = i);
   }
 
   void goJournal(String initialTab, String? day) {
@@ -60,6 +70,9 @@ class _RootShellState extends State<RootShell> {
   @override
   void dispose() {
     shell.attach((_) {}, (_, __) {});
+    for (final c in _scrolls) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -71,7 +84,14 @@ class _RootShellState extends State<RootShell> {
       JournalScreen(key: journalKey, initialTab: journalTab, day: journalDay),
       const InsightsScreen(),
     ];
-    return Scaffold(
+    return PopScope(
+        canPop: tab == 0,
+        onPopInvokedWithResult: (didPop, _) {
+          // Android back from a secondary tab returns to Home before leaving
+          // the app.
+          if (!didPop && tab != 0) go(0);
+        },
+        child: Scaffold(
         backgroundColor: context.c.bg,
         body: Stack(children: [
           for (var i = 0; i < pages.length; i++)
@@ -80,14 +100,14 @@ class _RootShellState extends State<RootShell> {
                 ignoring: tab != i,
                 child: ExcludeSemantics(
                   excluding: tab != i,
-                  child: TickerMode(
-                    enabled: tab == i,
-                    child: AnimatedOpacity(
-                      opacity: tab == i ? 1 : 0,
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeOut,
-                      child: pages[i],
-                    ),
+                  // No TickerMode here: muting the outgoing page's ticker
+                  // freezes its fade-out at opacity 1, so it stays painted on
+                  // top of the tab you switched to.
+                  child: AnimatedOpacity(
+                    opacity: tab == i ? 1 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOut,
+                    child: PrimaryScrollController(controller: _scrolls[i], child: pages[i]),
                   ),
                 ),
               ),
@@ -106,6 +126,7 @@ class _RootShellState extends State<RootShell> {
             ),
           ),
         ]),
+        ),
     );
   }
 }

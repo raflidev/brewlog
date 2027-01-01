@@ -26,7 +26,7 @@ class ScreenScaffold extends StatelessWidget {
         child: Stack(children: [
           Column(children: [
             if (header != null) header!,
-            Expanded(child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(20, 0, 20, bottomPad), child: content)),
+            Expanded(child: SingleChildScrollView(controller: PrimaryScrollController.maybeOf(context), padding: EdgeInsets.fromLTRB(20, 0, 20, bottomPad), child: content)),
           ]),
           if (bottom != null) Positioned(left: 0, right: 0, bottom: 0, child: bottom!),
         ]),

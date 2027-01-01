@@ -4,6 +4,7 @@ import '../store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/charts.dart';
+import 'root_shell.dart';
 import 'shell.dart';
 
 class ActivityScreen extends StatelessWidget {
@@ -21,7 +22,8 @@ class ActivityScreen extends StatelessWidget {
     final months = [for (final m in monthTotals(store.entries, 12, DateTime(y, now.month, 1))) BarDatum(m.label, m.cups.toDouble())];
     DayCups best = days.fold(DayCups(now, '', 0), (b, d) => d.cups > b.cups ? d : b);
 
-    return ScreenScaffold(
+    return Stack(children: [
+      ScreenScaffold(
       header: const TopBar(title: 'Coffee activity'),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,7 +102,22 @@ class ActivityScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
+      ),
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        child: FloatingNav(
+          index: 0,
+          onSelect: (visual) {
+            Navigator.of(context).pop();
+            const visualToTab = {0: 0, 1: 1, 3: 2, 4: 3};
+            shell.go(visualToTab[visual]!);
+          },
+          onAdd: () => openQuickAdd(context),
+        ),
+      ),
+    ]);
   }
 
   Widget _statCard(BuildContext context, String label, String value) {

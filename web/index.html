@@ -53,6 +53,21 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Flutter web renders semantics buttons as divs with role=button, and the
+    // browser does not turn Enter/Space into a click for those. Forward both
+    // keys to a click on the focused node so keyboard and screen-reader users
+    // can activate buttons.
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      var el = document.activeElement;
+      if (!el || el.tagName !== 'FLT-SEMANTICS') return;
+      var role = el.getAttribute('role');
+      if (role !== 'button' && role !== 'tab' && role !== 'link') return;
+      e.preventDefault();
+      el.click();
+    }, true);
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -73,7 +73,9 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 24),
           SectionHead('Your beans', badges: [Pill('${activeBeans.length} active', tone: PillTone.green)], linkLabel: 'Manage →', onLink: () => shell.go(1)),
           SizedBox(
-            height: 196,
+            // 206 leaves room for the bean card's own content (image, name,
+            // progress bar, stock row) at the default text size.
+            height: 206,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.zero,

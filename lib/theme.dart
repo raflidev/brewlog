@@ -70,7 +70,7 @@ class BrewColors extends ThemeExtension<BrewColors> {
     espresso: Color(0xFFF5EFE6),
     sage: Color(0xFF8FA78B),
     caramel: Color(0xFFD5B085),
-    border: Color(0xFF39332C),
+    border: Color(0xFF6B6155),
     muted: Color(0xFFA9A29A),
     primarySoft: Color(0xFF22372A),
     caramelSoft: Color(0xFF3B2D1F),
