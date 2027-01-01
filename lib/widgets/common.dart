@@ -1,48 +1,5 @@
-import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
-
-class StatusBar extends StatefulWidget {
-  const StatusBar({super.key});
-  @override
-  State<StatusBar> createState() => _StatusBarState();
-}
-
-class _StatusBarState extends State<StatusBar> {
-  Timer? _t;
-  DateTime _now = DateTime.now();
-  @override
-  void initState() {
-    super.initState();
-    _t = Timer.periodic(const Duration(seconds: 20), (_) => setState(() => _now = DateTime.now()));
-  }
-
-  @override
-  void dispose() {
-    _t?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    final tt = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(26, 14, 26, 6),
-      child: Row(
-        children: [
-          Text('${_now.hour}:${_now.minute.toString().padLeft(2, '0')}', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
-          const Spacer(),
-          Icon(Icons.signal_cellular_alt_rounded, size: 15, color: c.espresso),
-          const SizedBox(width: 4),
-          Icon(Icons.wifi_rounded, size: 15, color: c.espresso),
-          const SizedBox(width: 4),
-          Icon(Icons.battery_full_rounded, size: 17, color: c.espresso),
-        ],
-      ),
-    );
-  }
-}
 
 class RoundIconButton extends StatelessWidget {
   final IconData icon;
@@ -85,7 +42,7 @@ class TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
       child: Row(
         children: [
           if (!hideBack)

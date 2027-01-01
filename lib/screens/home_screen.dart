@@ -35,7 +35,7 @@ class HomeScreen extends StatelessWidget {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           Row(children: [
             Container(width: 28, height: 28, decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle), child: Icon(Icons.coffee_rounded, size: 14, color: c.onPrimary)),
             const SizedBox(width: 10),

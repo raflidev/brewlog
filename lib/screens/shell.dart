@@ -45,9 +45,8 @@ class ScreenScaffold extends StatelessWidget {
   final Widget? header;
   final Widget content;
   final Widget? bottom;
-  final bool withStatusBar;
   final double bottomPad;
-  const ScreenScaffold({super.key, this.header, required this.content, this.bottom, this.withStatusBar = true, this.bottomPad = 128});
+  const ScreenScaffold({super.key, this.header, required this.content, this.bottom, this.bottomPad = 128});
   @override
   Widget build(BuildContext context) {
     final c = context.c;
@@ -57,7 +56,6 @@ class ScreenScaffold extends StatelessWidget {
         bottom: false,
         child: Stack(children: [
           Column(children: [
-            if (withStatusBar) const StatusBar(),
             if (header != null) header!,
             Expanded(child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(20, 0, 20, bottomPad), child: content)),
           ]),

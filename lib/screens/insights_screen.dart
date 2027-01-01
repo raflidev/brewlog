@@ -67,7 +67,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return ScreenScaffold(
       bottom: FloatingNav(index: 4, onAdd: () => openQuickAdd(context)),
       content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
         Eyebrow('INSIGHTS · ${kMonthsLong[m - 1].toUpperCase()} $y', green: true),
         const SizedBox(height: 4),
         Text('Coffee, in numbers.', style: Theme.of(context).textTheme.displayLarge),
