@@ -85,7 +85,7 @@ class _AddBeanScreenState extends State<AddBeanScreen> {
                   Text('Tap to change · gallery or camera', style: TextStyle(fontSize: 11.5, color: c.muted)),
                 ]),
               ),
-              RoundIconButton(icon: Icons.add_photo_alternate_outlined, size: 34),
+              RoundIconButton(icon: Icons.add_photo_alternate_outlined, size: 34, label: 'Change photo', onTap: () => setState(() => image = image == 'assets/img/kerinci.jpg' ? 'assets/img/kopi-susu.jpg' : 'assets/img/kerinci.jpg')),
             ]),
           ),
         ),

@@ -14,6 +14,7 @@ import 'log_cafe_screen.dart';
 import 'add_bean_screen.dart';
 import 'journal_screen.dart';
 import 'insights_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -25,7 +26,7 @@ class HomeScreen extends StatelessWidget {
     final now = DateTime.now();
     final sum = monthSummary(store.entries, now.year, now.month);
     final st = streaksOf(store.entries, now);
-    final days = lastNDays(store.entries, 182, now);
+    final days = lastNDays(store.entries, 91, now);
     final activeBeans = store.beans.where((b) => !b.archived).toList();
     final firstName = store.settings.name.split(' ').first;
 
@@ -40,7 +41,15 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(width: 10),
             Eyebrow(dayEyebrow(now)),
             const Spacer(),
-            ClipOval(child: Image.asset('assets/img/avatar.jpg', width: 40, height: 40, fit: BoxFit.cover)),
+            Semantics(
+              button: true,
+              label: 'Settings',
+              child: InkWell(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                customBorder: const CircleBorder(),
+                child: ClipOval(child: Image.asset('assets/img/avatar.jpg', width: 40, height: 40, fit: BoxFit.cover)),
+              ),
+            ),
           ]),
           const SizedBox(height: 14),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -167,7 +176,7 @@ class _ActivityCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text('Coffee activity', style: TextStyle(fontFamily: kUi, fontSize: 15, fontWeight: FontWeight.w600, color: c.espresso)),
-          Pill('$year', leading: Icon(Icons.expand_more_rounded, size: 12, color: c.espresso)),
+          Pill('Last 3 months'),
         ]),
         const SizedBox(height: 10),
         Row(children: [
@@ -180,7 +189,7 @@ class _ActivityCard extends StatelessWidget {
           Text('Longest ${streak.longest} days', style: TextStyle(fontSize: 11.5, color: c.muted)),
           const Spacer(),
           InkWell(
-            onTap: () => goTab(context, const ActivityScreen()),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ActivityScreen())),
             child: Row(children: [
               Text('Expand', style: TextStyle(fontFamily: kUi, fontSize: 11.5, fontWeight: FontWeight.w600, color: c.primary)),
               const SizedBox(width: 2),
@@ -189,8 +198,8 @@ class _ActivityCard extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 12),
-        HeatMonths(days),
-        Heatmap(days, cell: 8.5, gap: 3, onTap: (d) => openDaySheet(context, d.key)),
+        HeatMonths(days, colWidth: 19),
+        Heatmap(days, cell: 15, gap: 4, onTap: (d) => openDaySheet(context, d.key)),
         const SizedBox(height: 12),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           const HeatLegend(),

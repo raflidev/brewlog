@@ -93,7 +93,7 @@ class EntryDetailScreen extends StatelessWidget {
         CardBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Eyebrow(e.kind == 'cafe' ? 'Café memory' : 'Tasting notes'),
+              const Eyebrow('TASTING NOTES'),
               InkWell(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StickerStudioScreen(entry: e))), child: Text('Make sticker ↗', style: TextStyle(fontFamily: kUi, fontSize: 12, fontWeight: FontWeight.w600, color: c.primary))),
             ]),
             const SizedBox(height: 8),

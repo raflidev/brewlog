@@ -17,7 +17,16 @@ class BeansScreen extends StatefulWidget {
 class _BeansScreenState extends State<BeansScreen> {
   String tab = 'active';
   int sortIdx = 0;
+  bool searchOpen = false;
+  String query = '';
+  final TextEditingController searchCtrl = TextEditingController();
   static const sorts = ['Newest first', 'Oldest first', 'Name A–Z'];
+
+  @override
+  void dispose() {
+    searchCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +37,8 @@ class _BeansScreenState extends State<BeansScreen> {
     var list = [...(tab == 'active' ? active : archived)];
     if (sortIdx == 1) list = list.reversed.toList();
     if (sortIdx == 2) list.sort((a, b) => a.name.compareTo(b.name));
+    final q = query.trim().toLowerCase();
+    if (q.isNotEmpty) list = list.where((b) => '${b.name} ${b.roastery} ${b.origin}'.toLowerCase().contains(q)).toList();
     final favs = store.favoritesOrder.map((id) => store.beans.where((b) => b.id == id).firstOrNull).whereType<Bean>().toList();
 
     return ScreenScaffold(
@@ -45,11 +56,15 @@ class _BeansScreenState extends State<BeansScreen> {
               ]),
             ),
             Row(children: [
-              RoundIconButton(icon: Icons.search_rounded),
+              RoundIconButton(icon: Icons.search_rounded, label: 'Search beans', onTap: () => setState(() => searchOpen = !searchOpen)),
               const SizedBox(width: 8),
-              RoundIconButton(icon: Icons.add_rounded, solid: true, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddBeanScreen()))),
+              RoundIconButton(icon: Icons.add_rounded, solid: true, label: 'Add coffee beans', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddBeanScreen()))),
             ]),
           ]),
+          if (searchOpen) ...[
+            const SizedBox(height: 12),
+            AppTextField(controller: searchCtrl, hint: 'Search beans, roastery or origin', onChanged: (v) => setState(() => query = v)),
+          ],
           const SizedBox(height: 16),
           Row(children: [
             SizedBox(
@@ -85,28 +100,42 @@ class _BeansScreenState extends State<BeansScreen> {
             const SizedBox(height: 10),
             SizedBox(
               height: 92,
-              child: ListView.separated(
+              child: ReorderableListView.builder(
                 scrollDirection: Axis.horizontal,
+                buildDefaultDragHandles: false,
                 itemCount: favs.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                onReorder: (oldIndex, newIndex) {
+                  final ids = favs.map((b) => b.id).toList();
+                  if (newIndex > oldIndex) newIndex -= 1;
+                  final moved = ids.removeAt(oldIndex);
+                  ids.insert(newIndex, moved);
+                  store.reorderFavorites(ids);
+                },
                 itemBuilder: (ctx, i) {
                   final b = favs[i];
-                  return InkWell(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BeanDetailScreen(beanId: b.id))),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      width: 74,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: i == 0 ? c.primarySoft : c.surface,
+                  return ReorderableDelayedDragStartListener(
+                    key: ValueKey(b.id),
+                    index: i,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: InkWell(
+                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BeanDetailScreen(beanId: b.id))),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: i == 0 ? c.primary : c.border),
+                        child: Container(
+                          width: 74,
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: i == 0 ? c.primarySoft : c.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: i == 0 ? c.primary : c.border),
+                          ),
+                          child: Column(children: [
+                            NetworkOrAssetImage(b.image, width: 64, height: 54, radius: BorderRadius.circular(12)),
+                            const SizedBox(height: 5),
+                            Text(b.name.split(' ').first, style: TextStyle(fontFamily: kUi, fontSize: 10.5, fontWeight: FontWeight.w600, color: c.espresso)),
+                          ]),
+                        ),
                       ),
-                      child: Column(children: [
-                        NetworkOrAssetImage(b.image, width: 64, height: 54, radius: BorderRadius.circular(12)),
-                        const SizedBox(height: 5),
-                        Text(b.name.split(' ').first, style: TextStyle(fontFamily: kUi, fontSize: 10.5, fontWeight: FontWeight.w600, color: c.espresso)),
-                      ]),
                     ),
                   );
                 },
@@ -141,7 +170,7 @@ class _FeaturedBean extends StatelessWidget {
                 top: 12,
                 child: Pill(bean.archived ? 'Archived' : 'Active', tone: PillTone.glass, leading: Icon(Icons.circle, size: 7, color: bean.archived ? c.muted : c.primary)),
               ),
-              Positioned(top: 10, right: 10, child: RoundIconButton(icon: Icons.edit_outlined, size: 34, onTap: onTap)),
+              Positioned(top: 10, right: 10, child: RoundIconButton(icon: Icons.edit_outlined, size: 34, label: 'Open bean details', onTap: onTap)),
               Positioned(left: 12, bottom: 12, child: Pill('${rp(bean.costPerCup)} / brew', tone: PillTone.glass)),
             ]),
           ),

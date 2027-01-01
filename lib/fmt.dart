@@ -190,3 +190,5 @@ List<({String name, int cups, double cost})> topCafes(List<Entry> entries, int y
   out.sort((a, b) => b.cost.compareTo(a.cost));
   return out;
 }
+
+String cupsText(int n) => n == 1 ? '1 cup' : '$n cups';

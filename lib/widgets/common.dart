@@ -49,22 +49,28 @@ class RoundIconButton extends StatelessWidget {
   final VoidCallback? onTap;
   final bool solid;
   final double size;
-  const RoundIconButton({super.key, required this.icon, this.onTap, this.solid = false, this.size = 40});
+  final String? label;
+  const RoundIconButton({super.key, required this.icon, this.onTap, this.solid = false, this.size = 40, this.label});
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return InkWell(
-      onTap: onTap,
-      customBorder: const CircleBorder(),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: solid ? c.primary : c.surface,
-          shape: BoxShape.circle,
-          border: Border.all(color: solid ? c.primary : c.border),
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: solid ? c.primary : c.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: solid ? c.primary : c.border),
+          ),
+          child: Icon(icon, size: size * 0.46, color: solid ? c.onPrimary : c.espresso),
         ),
-        child: Icon(icon, size: size * 0.46, color: solid ? c.onPrimary : c.espresso),
       ),
     );
   }
@@ -85,6 +91,7 @@ class TopBar extends StatelessWidget {
           if (!hideBack)
             RoundIconButton(
               icon: Icons.chevron_left_rounded,
+              label: 'Back',
               onTap: onBack ?? () => Navigator.of(context).maybePop(),
             )
           else
@@ -401,15 +408,24 @@ class StepperRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    Widget btn(IconData i, VoidCallback f) => InkWell(
-          onTap: f,
-          borderRadius: BorderRadius.circular(10),
-          child: Container(width: 32, height: 32, decoration: BoxDecoration(color: c.surfaceMuted, borderRadius: BorderRadius.circular(10)), child: Icon(i, size: 15, color: c.espresso)),
+    Widget btn(IconData i, VoidCallback f, String label) => Semantics(
+          button: true,
+          label: label,
+          child: InkWell(
+            onTap: f,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(width: 32, height: 32, decoration: BoxDecoration(color: c.surfaceMuted, borderRadius: BorderRadius.circular(10)), child: Icon(i, size: 15, color: c.espresso)),
+          ),
         );
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      btn(Icons.remove_rounded, () => onChanged((value - step).clamp(min, max))),
-      Container(width: 60, alignment: Alignment.center, child: Text(format?.call(value) ?? '$value', style: TextStyle(fontFamily: kUi, fontSize: 13, fontWeight: FontWeight.w600, color: c.espresso))),
-      btn(Icons.add_rounded, () => onChanged((value + step).clamp(min, max))),
+      btn(Icons.remove_rounded, () => onChanged((value - step).clamp(min, max)), 'Decrease'),
+      Container(
+        constraints: const BoxConstraints(minWidth: 60),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.center,
+        child: Text(format?.call(value) ?? '$value', maxLines: 1, softWrap: false, style: TextStyle(fontFamily: kUi, fontSize: 13, fontWeight: FontWeight.w600, color: c.espresso)),
+      ),
+      btn(Icons.add_rounded, () => onChanged((value + step).clamp(min, max)), 'Increase'),
     ]);
   }
 }

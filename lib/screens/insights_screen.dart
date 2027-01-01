@@ -61,7 +61,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final cafes = topCafes(store.entries, y, m);
     final maxBean = beansTop.isEmpty ? 1 : beansTop.map((b) => b.count).reduce((a, b) => a > b ? a : b);
     final methodColors = [c.primary, c.sage, c.caramel, c.heat3, c.heat1];
-    final ytd = monthCups.fold<int>(0, (s, d) => s + d.value.round());
+    final ytd = yearCups(store.entries, y);
     labels.toString();
 
     return ScreenScaffold(
@@ -75,11 +75,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
         Text('What you spent, what you drank, and what staying in saved you.', style: TextStyle(fontSize: 13.5, color: c.muted)),
         const SizedBox(height: 12),
         Row(children: [
-          RoundIconButton(icon: Icons.chevron_left_rounded, size: 32, onTap: () => setState(() => cursor = DateTime(y, m - 1, 1))),
+          RoundIconButton(icon: Icons.chevron_left_rounded, size: 32, label: 'Previous month', onTap: () => setState(() => cursor = DateTime(y, m - 1, 1))),
           const SizedBox(width: 8),
           Pill('${kMonths[m - 1]} $y'),
           const SizedBox(width: 8),
-          RoundIconButton(icon: Icons.chevron_right_rounded, size: 32, onTap: () => setState(() => cursor = DateTime(y, m + 1, 1))),
+          RoundIconButton(icon: Icons.chevron_right_rounded, size: 32, label: 'Next month', onTap: () => setState(() => cursor = DateTime(y, m + 1, 1))),
         ]),
         const SizedBox(height: 16),
         // budget
@@ -189,13 +189,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     Text('Home brew', style: TextStyle(fontSize: 11.5, color: c.muted)),
                     Text(rp(sum.homeCost), style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.espresso)),
                   ]),
-                  Text('$homeCups cups', style: TextStyle(fontSize: 11, color: c.muted)),
+                  Text(cupsText(homeCups), style: TextStyle(fontSize: 11, color: c.muted)),
                   const SizedBox(height: 12),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text('Café', style: TextStyle(fontSize: 11.5, color: c.muted)),
                     Text(rp(sum.cafeCost), style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.espresso)),
                   ]),
-                  Text('$cafeCups cups', style: TextStyle(fontSize: 11, color: c.muted)),
+                  Text(cupsText(cafeCups), style: TextStyle(fontSize: 11, color: c.muted)),
                 ]),
               ),
             ]),
@@ -203,8 +203,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(14)),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Home brews cover ${100 - cafePct}% of the spend', style: TextStyle(fontSize: 11.5, color: c.espresso)),
+                const SizedBox(height: 2),
                 Text('More cups, less money', style: TextStyle(fontFamily: kUi, fontSize: 11.5, fontWeight: FontWeight.w600, color: c.primary)),
               ]),
             ),
@@ -282,8 +283,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(children: [
-                  SizedBox(width: 110, child: Text(b.bean.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: c.espresso))),
+                  SizedBox(width: 118, child: Text(b.bean.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: c.espresso))),
+                  const SizedBox(width: 10),
                   Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(999), child: LinearProgressIndicator(value: b.count / maxBean, minHeight: 8, backgroundColor: c.surfaceMuted, valueColor: AlwaysStoppedAnimation(c.primary)))),
+                  const SizedBox(width: 10),
                   SizedBox(width: 30, child: Text('${b.count}×', textAlign: TextAlign.right, style: TextStyle(fontFamily: kUi, fontSize: 12, fontWeight: FontWeight.w600, color: c.espresso))),
                 ]),
               ),

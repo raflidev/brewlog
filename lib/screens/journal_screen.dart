@@ -24,6 +24,9 @@ class _JournalScreenState extends State<JournalScreen> {
   final Set<String> expanded = {};
   DateTime calMonth = DateTime(DateTime.now().year, DateTime.now().month, 1);
   String? calDay;
+  bool searchOpen = false;
+  String query = '';
+  final TextEditingController searchCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -32,12 +35,23 @@ class _JournalScreenState extends State<JournalScreen> {
     if (widget.day != null) expanded.add(widget.day!);
   }
 
+  @override
+  void dispose() {
+    searchCtrl.dispose();
+    super.dispose();
+  }
+
   List<Entry> get filtered {
     final store = StoreScope.read(context);
     return store.entries.where((e) {
       if (filter == 'Home Brew' && e.kind != 'brew') return false;
       if (filter == 'Café' && e.kind != 'cafe') return false;
       if (filter == 'Favorites' && !e.favorite) return false;
+      final q = query.trim().toLowerCase();
+      if (q.isNotEmpty) {
+        final beanName = e.beanId == null ? '' : (store.beans.where((b) => b.id == e.beanId).firstOrNull?.name ?? '');
+        if (!'${e.title} ${e.cafe} $beanName'.toLowerCase().contains(q)) return false;
+      }
       return true;
     }).toList()
       ..sort((a, b) => b.at.compareTo(a.at));
@@ -59,8 +73,12 @@ class _JournalScreenState extends State<JournalScreen> {
               Text('Journal', style: Theme.of(context).textTheme.displayLarge),
             ]),
           ),
-          RoundIconButton(icon: Icons.search_rounded),
+          RoundIconButton(icon: Icons.search_rounded, label: 'Search', onTap: () => setState(() => searchOpen = !searchOpen)),
         ]),
+        if (searchOpen) ...[
+          const SizedBox(height: 12),
+          AppTextField(controller: searchCtrl, hint: 'Search coffee, café or bean', onChanged: (v) => setState(() => query = v)),
+        ],
         const SizedBox(height: 16),
         Segmented(options: kTabs, value: tab, expand: false, pad: 8, fontSize: 11.5, onChanged: (v) => setState(() => tab = v)),
         const SizedBox(height: 12),
@@ -89,9 +107,23 @@ class _JournalScreenState extends State<JournalScreen> {
       ),
       const SizedBox(height: 12),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('‹ Swipe an entry to edit, favorite or delete', style: TextStyle(fontSize: 11, color: c.muted)),
+        Text('‹ Swipe to favorite or delete', style: TextStyle(fontSize: 11, color: c.muted)),
         Text('${list.length} shown', style: TextStyle(fontSize: 11, color: c.muted)),
       ]),
+      if (list.isEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 28),
+          child: CardBox(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+            child: Column(children: [
+              Icon(Icons.coffee_outlined, size: 28, color: c.muted),
+              const SizedBox(height: 10),
+              Text('Nothing here yet', style: TextStyle(fontFamily: kUi, fontSize: 14, fontWeight: FontWeight.w600, color: c.espresso)),
+              const SizedBox(height: 4),
+              Text(filter == 'Favorites' ? 'Swipe an entry to add it to Favorites.' : 'Log a brew or a café from the + button.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.muted)),
+            ]),
+          ),
+        ),
       for (final k in keys) ...[
         const SizedBox(height: 16),
         Row(children: [
@@ -128,6 +160,13 @@ class _JournalScreenState extends State<JournalScreen> {
                 return false;
               }
               store.deleteEntry(e.id);
+              final messenger = ScaffoldMessenger.of(context);
+              messenger.hideCurrentSnackBar();
+              messenger.showSnackBar(SnackBar(
+                content: const Text('Entry deleted'),
+                behavior: SnackBarBehavior.floating,
+                action: SnackBarAction(label: 'Undo', onPressed: () => store.restoreEntry(e)),
+              ));
               return true;
             },
             child: EntryRow(entry: e, onTap: () => openEntry(context, e)),
@@ -199,19 +238,39 @@ class _JournalScreenState extends State<JournalScreen> {
 
   // ── Stickers ──────────────────────────────────────────────
   int page = 0;
-  static const pages = [
-    ('slow morning', '16.06.25 · at home', '', ['assets/img/cup.jpg', 'assets/img/cafe.jpg']),
-    ('afternoon at Tuku', '16.06.25 · Kopi Tuku', 'Rp25.000', ['assets/img/iced-latte.jpg', 'assets/img/kopi-susu.jpg']),
-    ('four cups, one day', '16.06.25 · four cups', 'Rp72.000', ['assets/img/brew-gayo.jpg', 'assets/img/iced-latte.jpg', 'assets/img/americano.jpg']),
-  ];
+
+  List<(String, String, String, List<String>)> _stickerPages(AppStore store) {
+    String dd(DateTime t) => '${pad2(t.day)}.${pad2(t.month)}.${t.year.toString().substring(2)}';
+    final out = <(String, String, String, List<String>)>[];
+    final brews = store.entries.where((e) => e.kind == 'brew').toList();
+    final cafes = store.entries.where((e) => e.kind == 'cafe').toList();
+    if (brews.isNotEmpty) {
+      final e = brews.first;
+      out.add(('slow morning', '${dd(e.at)} · at home', '', [e.image, 'assets/img/cafe.jpg']));
+    }
+    if (cafes.isNotEmpty) {
+      final e = cafes.first;
+      final cafe = e.cafe ?? 'Café';
+      out.add(('afternoon at ${cafe.split(' ').first}', '${dd(e.at)} · $cafe', rp(e.price), [e.image, 'assets/img/iced-latte.jpg']));
+    }
+    if (store.entries.isNotEmpty) {
+      final first = store.entries.first;
+      final sameDay = store.entries.where((x) => dayKey(x.at) == dayKey(first.at)).toList();
+      final total = sameDay.fold<double>(0, (s, x) => s + x.price);
+      out.add(('${sameDay.length} entries, one day', '${dd(first.at)} · ${sameDay.length} logged', rp(total), [first.image, 'assets/img/brew-gayo.jpg', 'assets/img/americano.jpg']));
+    }
+    return out;
+  }
 
   List<Widget> _stickers(BuildContext context) {
     final c = context.c;
-    final p = pages[page];
+    final pages = _stickerPages(StoreScope.of(context));
+    if (pages.isEmpty) return [const SizedBox(height: 24), Text('No stickers yet.', style: TextStyle(fontSize: 12, color: c.muted))];
+    final p = pages[page % pages.length];
     return [
       const SizedBox(height: 16),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        const Eyebrow('STICKER PAGES · 3 SAVED'),
+        Eyebrow('STICKER PAGES · ${pages.length} SAVED'),
         Text('Swipe pages', style: TextStyle(fontSize: 11, color: c.muted)),
       ]),
       const SizedBox(height: 12),
@@ -241,9 +300,9 @@ class _JournalScreenState extends State<JournalScreen> {
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Text('${pad2(page + 1)} / ${pad2(pages.length)}', style: TextStyle(fontSize: 11, color: c.muted)),
         Row(children: [
-          RoundIconButton(icon: Icons.chevron_left_rounded, size: 34, onTap: () => setState(() => page = (page + pages.length - 1) % pages.length)),
+          RoundIconButton(icon: Icons.chevron_left_rounded, size: 34, label: 'Previous page', onTap: () => setState(() => page = (page + pages.length - 1) % pages.length)),
           const SizedBox(width: 8),
-          RoundIconButton(icon: Icons.chevron_right_rounded, size: 34, onTap: () => setState(() => page = (page + 1) % pages.length)),
+          RoundIconButton(icon: Icons.chevron_right_rounded, size: 34, label: 'Next page', onTap: () => setState(() => page = (page + 1) % pages.length)),
         ]),
       ]),
       const SizedBox(height: 20),
@@ -341,9 +400,9 @@ class _JournalScreenState extends State<JournalScreen> {
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Text('${kMonthsLong[calMonth.month - 1]} ${calMonth.year}', style: TextStyle(fontFamily: kUi, fontSize: 15, fontWeight: FontWeight.w600, color: c.espresso)),
         Row(children: [
-          RoundIconButton(icon: Icons.chevron_left_rounded, size: 32, onTap: () => setState(() => calMonth = DateTime(calMonth.year, calMonth.month - 1, 1))),
+          RoundIconButton(icon: Icons.chevron_left_rounded, size: 32, label: 'Previous month', onTap: () => setState(() => calMonth = DateTime(calMonth.year, calMonth.month - 1, 1))),
           const SizedBox(width: 8),
-          RoundIconButton(icon: Icons.chevron_right_rounded, size: 32, onTap: () => setState(() => calMonth = DateTime(calMonth.year, calMonth.month + 1, 1))),
+          RoundIconButton(icon: Icons.chevron_right_rounded, size: 32, label: 'Next month', onTap: () => setState(() => calMonth = DateTime(calMonth.year, calMonth.month + 1, 1))),
         ]),
       ]),
       const SizedBox(height: 12),

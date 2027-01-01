@@ -109,14 +109,18 @@ class FloatingNav extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             item(0, Icons.home_outlined, 'Home', const HomeScreen()),
             item(1, Icons.coffee_outlined, 'Beans', const BeansScreen()),
-            InkWell(
-              onTap: onAdd,
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle, boxShadow: [BoxShadow(color: c.primary.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))]),
-                child: Icon(Icons.add_rounded, size: 24, color: c.onPrimary),
+            Semantics(
+              button: true,
+              label: 'Quick add',
+              child: InkWell(
+                onTap: onAdd,
+                customBorder: const CircleBorder(),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle, boxShadow: [BoxShadow(color: c.primary.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))]),
+                  child: Icon(Icons.add_rounded, size: 24, color: c.onPrimary),
+                ),
               ),
             ),
             item(3, Icons.menu_book_outlined, 'Journal', const JournalScreen()),
@@ -198,7 +202,7 @@ Future<void> openDaySheet(BuildContext context, String day) async {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(child: Eyebrow(dayEyebrow(date))),
-        InkWell(onTap: () => Navigator.pop(ctx), child: Icon(Icons.close_rounded, size: 18, color: c.muted)),
+        Semantics(button: true, label: 'Close', child: InkWell(onTap: () => Navigator.pop(ctx), child: Icon(Icons.close_rounded, size: 18, color: c.muted))),
       ]),
       const SizedBox(height: 8),
       Text(list.isEmpty ? 'A quiet day.' : '$word-cup day.', style: Theme.of(ctx).textTheme.headlineMedium),
@@ -206,7 +210,7 @@ Future<void> openDaySheet(BuildContext context, String day) async {
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text('$cups', style: TextStyle(fontFamily: kUi, fontSize: 44, height: 1, fontWeight: FontWeight.w700, color: c.espresso)),
         const SizedBox(width: 8),
-        Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('cups', style: TextStyle(fontSize: 11, color: c.muted))),
+        Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(cups == 1 ? 'cup' : 'cups', style: TextStyle(fontSize: 11, color: c.muted))),
         const Spacer(),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           const Eyebrow('TOTAL DAY COST'),
@@ -217,11 +221,11 @@ Future<void> openDaySheet(BuildContext context, String day) async {
       Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Eyebrow('Home brew'),
-          Text('${rp(home.fold<double>(0, (s, e) => s + e.price))} · ${home.length} cups', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.espresso)),
+          Text('${rp(home.fold<double>(0, (s, e) => s + e.price))} · ${cupsText(home.length)}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.espresso)),
         ])),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Eyebrow('Café'),
-          Text('${rp(cafe.fold<double>(0, (s, e) => s + e.price))} · ${cafe.fold<int>(0, (n, e) => n + e.cups)} cups', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.espresso)),
+          Text('${rp(cafe.fold<double>(0, (s, e) => s + e.price))} · ${cupsText(cafe.fold<int>(0, (n, e) => n + e.cups))}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.espresso)),
         ])),
       ]),
       const SizedBox(height: 20),

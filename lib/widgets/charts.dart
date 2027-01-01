@@ -53,27 +53,25 @@ class Heatmap extends StatelessWidget {
 /// Month labels above the heatmap track.
 class HeatMonths extends StatelessWidget {
   final List<DayCups> days;
-  const HeatMonths(this.days, {super.key});
+  final double colWidth;
+  const HeatMonths(this.days, {super.key, this.colWidth = 14});
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final weeks = (days.length / 7).ceil();
-    return LayoutBuilder(builder: (context, box) {
-      var last = -1;
-      final kids = <Widget>[];
-      for (var i = 0; i < days.length; i++) {
-        final m = days[i].date.month;
-        if (m != last) {
-          final frac = (i / 7) / math.max(1, weeks);
-          kids.add(Positioned(
-            left: frac * box.maxWidth,
-            child: Text(kMonths[m - 1], style: TextStyle(fontFamily: kUi, fontSize: 10, color: c.muted)),
-          ));
-          last = m;
-        }
+    final weeks = math.max(1, (days.length / 7).ceil());
+    var last = -1;
+    final kids = <Widget>[];
+    for (var i = 0; i < days.length; i++) {
+      final m = days[i].date.month;
+      if (m != last) {
+        kids.add(Positioned(
+          left: (i ~/ 7) * colWidth,
+          child: Text(kMonths[m - 1], style: TextStyle(fontFamily: kUi, fontSize: 10, color: c.muted)),
+        ));
+        last = m;
       }
-      return SizedBox(height: 16, width: box.maxWidth, child: Stack(children: kids));
-    });
+    }
+    return SizedBox(height: 16, width: weeks * colWidth, child: Stack(children: kids));
   }
 }
 
@@ -139,7 +137,10 @@ class BarsChart extends StatelessWidget {
                       height: labelH,
                       child: Align(
                         alignment: Alignment.bottomCenter,
-                        child: Text(data[i].label, style: TextStyle(fontSize: 10, color: c.muted)),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(data[i].label, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 10, color: c.muted)),
+                        ),
                       ),
                     ),
                   ],

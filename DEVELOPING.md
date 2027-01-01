@@ -85,8 +85,8 @@ git tag v1.0.1 && git push origin v1.0.1
 ## Known gaps
 
 - No cloud sync or accounts: data is local to the device.
-- No import/export of the journal yet (the Settings row is a placeholder).
+- Export copies the journal to the clipboard as CSV. Import is still missing.
 - Reminder and low-stock toggles are stored but not wired to notifications.
 - Sticker compositions are not persisted to the entry yet.
-- Search icons in Journal and Beans are not wired.
+- Search in Journal and Beans filters the current list in place.
 - Android release builds are signed with the debug key; a real keystore is still needed.

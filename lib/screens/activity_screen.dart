@@ -16,18 +16,13 @@ class ActivityScreen extends StatelessWidget {
     final now = DateTime.now();
     final y = now.year;
     final st = streaksOf(store.entries, now);
-    final total = yearCups(store.entries, y);
-    final jan1 = DateTime(y, 1, 1);
-    final daysCount = now.difference(jan1).inDays + 1;
-    final days = lastNDays(store.entries, daysCount, now);
-    final months = [for (var i = 0; i < now.month; i++) BarDatum(kMonths[i], monthSummary(store.entries, y, i).cups.toDouble(), '${monthSummary(store.entries, y, i).cups}')];
+    final days = lastNDays(store.entries, 364, now);
+    final total = days.fold<int>(0, (n, d) => n + d.cups);
+    final months = [for (final m in monthTotals(store.entries, 12, DateTime(y, now.month, 1))) BarDatum(m.label, m.cups.toDouble())];
     DayCups best = days.fold(DayCups(now, '', 0), (b, d) => d.cups > b.cups ? d : b);
 
     return ScreenScaffold(
-      header: TopBar(
-        title: 'Coffee activity',
-        trailing: RoundIconButton(icon: Icons.ios_share_rounded, size: 40),
-      ),
+      header: const TopBar(title: 'Coffee activity'),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -35,7 +30,7 @@ class ActivityScreen extends StatelessWidget {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Eyebrow('YEAR IN COFFEE · $y', green: true),
+                const Eyebrow('YEAR IN COFFEE', green: true),
                 const SizedBox(height: 4),
                 Text('A year of\ngood mornings.', style: Theme.of(context).textTheme.displayLarge),
               ]),
@@ -44,7 +39,7 @@ class ActivityScreen extends StatelessWidget {
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: _statCard(context, 'CUPS THIS YEAR', '$total')),
+            Expanded(child: _statCard(context, 'CUPS · 12 MO', '$total')),
             const SizedBox(width: 10),
             Expanded(child: _statCard(context, 'LONGEST STREAK', '${st.longest}')),
             const SizedBox(width: 10),
@@ -69,6 +64,7 @@ class ActivityScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: SingleChildScrollView(
+                    reverse: true,
                     scrollDirection: Axis.horizontal,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       HeatMonths(days),
@@ -80,7 +76,7 @@ class ActivityScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 const HeatLegend(),
-                Text('Tap a day for details', style: TextStyle(fontSize: 11, color: c.muted)),
+                Text('Swipe for older weeks', style: TextStyle(fontSize: 11, color: c.muted)),
               ]),
             ]),
           ),

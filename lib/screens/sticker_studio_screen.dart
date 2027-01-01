@@ -37,7 +37,7 @@ class _StickerStudioScreenState extends State<StickerStudioScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Row(children: [
-                  RoundIconButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.pop(context)),
+                  RoundIconButton(icon: Icons.arrow_back_rounded, label: 'Back', onTap: () => Navigator.pop(context)),
                   Expanded(child: Center(child: Text('Crop for sticker', style: TextStyle(fontFamily: kUi, fontSize: 14.5, fontWeight: FontWeight.w600, color: c.onDark)))),
                   InkWell(onTap: () => setState(() => zoom = 1.4), child: Text('Reset', style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.onDark))),
                 ]),
@@ -211,7 +211,7 @@ class _StickerStudioScreenState extends State<StickerStudioScreen> {
               Text('Auto cup + photo · 2 layers', style: TextStyle(fontSize: 11, color: c.muted)),
             ]),
             const SizedBox(height: 8),
-            Text('Hold & drag to reorder', style: TextStyle(fontSize: 11, color: c.muted)),
+            Text('Cup and photo layers', style: TextStyle(fontSize: 11, color: c.muted)),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

@@ -67,6 +67,12 @@ class AppStore extends ChangeNotifier {
     return e.id;
   }
 
+  void restoreEntry(Entry e) {
+    entries.insert(0, e);
+    notifyListeners();
+    _persist();
+  }
+
   void deleteEntry(String id) {
     entries.removeWhere((e) => e.id == id);
     notifyListeners();
