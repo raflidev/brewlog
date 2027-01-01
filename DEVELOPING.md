@@ -5,6 +5,8 @@ The short version of everything the README keeps out of the way.
 ## Requirements
 
 - Flutter 3.50.x stable (Dart 3.14). `flutter --version` should match.
+- Full Xcode with an iOS Simulator runtime for iOS builds (`xcode-select -p` must point at
+  Xcode, not Command Line Tools).
 - Nothing else: no backend, no database, no API keys.
 
 ## Run it
@@ -13,6 +15,8 @@ The short version of everything the README keeps out of the way.
 flutter pub get
 flutter run                  # device or emulator (Android, web, desktop)
 flutter run -d chrome        # browser
+open -a Simulator            # boot an iOS Simulator (needs full Xcode)
+flutter run -d <udid>        # UDID from `flutter devices`
 flutter analyze && flutter test
 ```
 
@@ -21,6 +25,7 @@ flutter analyze && flutter test
 ```bash
 flutter build apk --release        # Android (needs JDK 17 + Android SDK)
 flutter build appbundle --release  # Play Store bundle
+flutter build ios --simulator      # iOS Simulator build (needs full Xcode, no signing)
 flutter build web --release        # web export in build/web
 node tool/hash_entrypoint.mjs      # rename main.dart.js -> main.<hash>.js
 bun run server.ts                  # serve build/web on 127.0.0.1:8088
@@ -29,6 +34,27 @@ bun run server.ts                  # serve build/web on 127.0.0.1:8088
 `tool/hash_entrypoint.mjs` exists because Flutter emits an un-versioned `main.dart.js`; hashing
 it after each build stops a CDN (Cloudflare) from serving a stale app after a redeploy.
 `server.ts` sends `no-cache` for everything except `/canvaskit/`.
+
+## E2E (web, Playwright)
+
+The web build has a Playwright suite in `e2e/` that drives the app through Flutter's semantic
+tree (roles and labels, the same tree a screen reader sees). It covers the dashboard and tabs,
+logging a brew (stock deduction, monthly total, reload persistence), logging a café, adding
+beans, the appearance switch, and the clipboard backup. Each test starts with fresh storage.
+
+```bash
+flutter build web --release
+node tool/hash_entrypoint.mjs build/web
+cd e2e
+npm ci
+npx playwright install chromium
+npm test            # add --headed to watch
+```
+
+`npm test` starts `e2e/serve.mjs` itself when nothing serves `127.0.0.1:8088`; locally a server
+already running there is reused, while CI (`CI=true`) always starts its own. Run against a deployed
+build with `BASE_URL=https://... npm test` (no server is started). Final screenshots, failure
+screenshots and traces land in `build/e2e/test-results/`.
 
 ## Where things live
 
@@ -74,7 +100,8 @@ rebuild, `read(context)` to write). Persisted as one JSON document in `shared_pr
 
 - `.github/workflows/ci.yml` on every push / PR: analyze (`--no-fatal-infos`), test, build web
   (+ hash entrypoint, upload artifact `brewlog-web`), build Android APK (upload artifact
-  `brewlog-apk`).
+  `brewlog-apk`), build the iOS Simulator app on `macos-latest`, and run the Playwright E2E
+  suite against the web build.
 - `.github/workflows/release.yml` on any `v*` tag (or manual dispatch): verify, build APK, AAB
   and web zip, publish a GitHub Release with all three assets.
 

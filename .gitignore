@@ -51,3 +51,6 @@ app.*.map.json
 /dist/
 android/key.properties
 android/app/*.jks
+
+# Node / Playwright E2E
+node_modules/

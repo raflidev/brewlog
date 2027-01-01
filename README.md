@@ -113,7 +113,8 @@ reminders, units and a profile card. Everything is saved on the device.
   updates install in place from Settings. Older v1.0.1 installs were debug-signed: back up first,
   then reinstall (see [docs/security.md](docs/security.md)).
 - **Web:** the release also ships a `brewlog-vX.Y.Z-web.zip` bundle you can host anywhere.
-- **iPhone:** not available yet.
+- **iPhone:** no signed release yet; build from source and run it in the iOS Simulator
+  (needs Xcode, see [DEVELOPING.md](DEVELOPING.md)).
 - **From source:** see [DEVELOPING.md](DEVELOPING.md) for the three commands it takes.
 
 ---
