@@ -29,7 +29,7 @@ test('appearance choice persists and Backup data copies restorable JSON', async 
   await expect(page.getByText(/Backup disalin/).first()).toBeVisible();
 
   const backup = JSON.parse(await page.evaluate(() => navigator.clipboard.readText()));
-  expect(backup.schemaVersion).toBe(2);
+  expect(backup.schemaVersion).toBe(3);
   expect(backup.settings.theme).toBe('dark');
   expect(backup.entries).toHaveLength(initial.data.entries.length);
   expect(backup.beans).toHaveLength(initial.data.beans.length);

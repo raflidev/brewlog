@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../photos.dart';
 import '../theme.dart';
 
 class RoundIconButton extends StatelessWidget {
@@ -416,19 +417,42 @@ class BrewSwitch extends StatelessWidget {
   }
 }
 
+/// Renders an entry/bean image from an asset path, an http(s) URL, or an
+/// inline `data:` photo. Missing or corrupt images fall back to a muted tile
+/// instead of throwing.
 class NetworkOrAssetImage extends StatelessWidget {
   final String path;
   final BoxFit fit;
   final double? width, height;
   final BorderRadius? radius;
   const NetworkOrAssetImage(this.path, {super.key, this.fit = BoxFit.cover, this.width, this.height, this.radius});
+
+  Widget _missing(BuildContext context) {
+    final c = context.c;
+    final side = width != null && height != null ? (width! < height! ? width! : height!) : null;
+    return Container(
+      width: width,
+      height: height,
+      color: c.surfaceMuted,
+      alignment: Alignment.center,
+      child: Icon(Icons.broken_image_outlined, size: side == null ? 22 : (side * 0.4).clamp(12, 32).toDouble(), color: c.muted),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget img;
-    if (path.startsWith('data:') || path.startsWith('http')) {
-      img = Image.network(path, fit: fit, width: width, height: height);
+    if (path.isEmpty) {
+      img = _missing(context);
+    } else if (path.startsWith('data:')) {
+      final bytes = decodePhotoData(path);
+      img = bytes == null
+          ? _missing(context)
+          : Image.memory(bytes, fit: fit, width: width, height: height, errorBuilder: (ctx, _, _) => _missing(ctx));
+    } else if (path.startsWith('http')) {
+      img = Image.network(path, fit: fit, width: width, height: height, errorBuilder: (ctx, _, _) => _missing(ctx));
     } else {
-      img = Image.asset(path, fit: fit, width: width, height: height);
+      img = Image.asset(path, fit: fit, width: width, height: height, errorBuilder: (ctx, _, _) => _missing(ctx));
     }
     if (radius != null) return ClipRRect(borderRadius: radius!, child: img);
     return img;

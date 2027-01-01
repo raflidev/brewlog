@@ -20,7 +20,7 @@ Map<String, dynamic> _seedPayload({bool v2 = false}) {
 }
 
 void main() {
-  test('legacy v1 payload loads and is rewritten as schema v2', () async {
+  test('legacy v1 payload loads and is rewritten as the current schema', () async {
     final legacy = _seedPayload();
     SharedPreferences.setMockInitialValues({'brewlog-v1': jsonEncode(legacy)});
     final store = AppStore(backupFile: const NoBackupFile());
@@ -80,6 +80,26 @@ void main() {
     expect(store.entries.length, count);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('brewlog-v1-before-import'), isNotNull);
+  });
+
+  test('photos added later survive reload and old entries default to no photos', () async {
+    SharedPreferences.setMockInitialValues({'brewlog-v1': jsonEncode(_seedPayload(v2: true))});
+    final store = AppStore(backupFile: const NoBackupFile());
+    await store.init();
+
+    final entry = store.entries.first;
+    expect(entry.photos, isEmpty);
+    expect(entry.cover, entry.image);
+
+    final photo = 'data:image/jpeg;base64,${base64Encode([0xFF, 0xD8, 0xFF, 0xD9])}';
+    store.updateEntry(entry.id, (e) => e.photos = [photo]);
+    expect(store.entries.first.cover, photo);
+
+    final reloaded = AppStore(backupFile: const NoBackupFile());
+    await reloaded.init();
+    final saved = reloaded.entries.firstWhere((e) => e.id == entry.id);
+    expect(saved.photos, [photo]);
+    expect(saved.cover, photo);
   });
 
   test('corrupt stored payload falls back to seed data', () async {

@@ -4,6 +4,7 @@ import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/photo_gallery.dart';
 import 'shell.dart';
 
 void openLogBrew(BuildContext context, [String? beanId]) {
@@ -27,6 +28,7 @@ class _LogBrewScreenState extends State<LogBrewScreen> {
   double rating = 4.5;
   bool fav = false;
   String extra = 'No extras';
+  List<String> photos = [];
   late DateTime when;
   late TextEditingController timeCtrl;
   bool touchedDose = false;
@@ -105,6 +107,7 @@ class _LogBrewScreenState extends State<LogBrewScreen> {
       image: 'assets/img/brew-gayo.jpg',
       favorite: fav,
       extras: extra == 'No extras' ? [] : [extra],
+      photos: photos,
     );
     store.addEntry(e);
     Navigator.of(context).popUntil((r) => r.isFirst);
@@ -164,6 +167,17 @@ class _LogBrewScreenState extends State<LogBrewScreen> {
         ),
         const SizedBox(height: 16),
         AppTextField(label: 'Tasting notes', controller: notes, maxLines: 2),
+        const SizedBox(height: 16),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text('Photos', style: TextStyle(fontFamily: kUi, fontSize: 13.5, fontWeight: FontWeight.w600, color: c.espresso)),
+          Text('Optional · add now or later', style: TextStyle(fontSize: 11, color: c.muted)),
+        ]),
+        const SizedBox(height: 8),
+        PhotoGalleryEditor(
+          photos: photos,
+          onChanged: (v) => setState(() => photos = v),
+          emptyText: 'No photos yet. You can also add them after saving.',
+        ),
         const SizedBox(height: 16),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
