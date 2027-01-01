@@ -349,10 +349,14 @@ class AppTextField extends StatelessWidget {
       ),
     );
     if (label == null) return field;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.only(bottom: 6), child: Eyebrow(label!.toUpperCase())),
-      field,
-    ]);
+    // Merge the visible eyebrow with the field so assistive tech gets one
+    // labelled text field instead of an orphan label and an unnamed input.
+    return MergeSemantics(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(bottom: 6), child: Eyebrow(label!.toUpperCase())),
+        field,
+      ]),
+    );
   }
 }
 

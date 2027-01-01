@@ -39,8 +39,11 @@ it after each build stops a CDN (Cloudflare) from serving a stale app after a re
 
 The web build has a Playwright suite in `e2e/` that drives the app through Flutter's semantic
 tree (roles and labels, the same tree a screen reader sees). It covers the dashboard and tabs,
-logging a brew (stock deduction, monthly total, reload persistence), logging a café, adding
-beans, the appearance switch, and the clipboard backup. Each test starts with fresh storage.
+logging a brew (bean picker, stock deduction, monthly total, reload persistence), logging a café,
+adding beans, journal filters/search/swipe-delete undo, entry detail (favorite, sticker studio),
+the appearance switch, profile edit, clipboard backup/restore, CSV export and the 430 px wide
+screen cap. Each test starts with fresh storage and fails on browser errors; expectations are
+derived from the seeded payload rather than hard-coded totals.
 
 ```bash
 flutter build web --release
@@ -54,7 +57,8 @@ npm test            # add --headed to watch
 `npm test` starts `e2e/serve.mjs` itself when nothing serves `127.0.0.1:8088`; locally a server
 already running there is reused, while CI (`CI=true`) always starts its own. Run against a deployed
 build with `BASE_URL=https://... npm test` (no server is started). Final screenshots, failure
-screenshots and traces land in `build/e2e/test-results/`.
+screenshots and traces land in `build/e2e/test-results/`; a failed CI run uploads them as the
+`brewlog-e2e-artifacts` artifact.
 
 ## Where things live
 
@@ -85,7 +89,8 @@ Tokens come straight from the `.pen` file and live in `lib/theme.dart`: `bg #F7F
 
 Typography is a single family, Plus Jakarta Sans: 700 for display (34/31/30), 600 for labels
 and buttons, 500/400 for body. Text styles live in `ThemeData.textTheme`; the shared family
-constant is `kUi` / `kDisplay`.
+constant is `kUi` / `kDisplay`. `AppTextField` merges its visible label into the field's
+semantics, so every input has an accessible name for screen readers and Playwright role queries.
 
 Page transitions: `BrewPageTransitionsBuilder` in `theme.dart` (short slide + fade for pushed
 routes) and `fadeThroughRoute` in `screens/shell.dart` (cross fade for bottom nav tabs).

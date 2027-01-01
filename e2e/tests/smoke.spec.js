@@ -1,22 +1,30 @@
 import { test, expect } from '../fixtures.js';
-import { openApp, gotoTab } from '../helpers.js';
+import { openApp, gotoTab, storedData, monthSummary, activeBeans, rp, escapeRegExp } from '../helpers.js';
 
 test('home dashboard renders seeded data and every tab works', async ({ page }) => {
   await openApp(page);
+  const { data } = await storedData(page);
+  const sum = monthSummary(data);
+  const beans = activeBeans(data);
+  const first = beans[0];
 
   await expect(page.getByText('Time for a brew.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Log a Brew' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Log a Café' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add Coffee Beans' })).toBeVisible();
-  await expect(page.getByText('Rp66.000')).toBeVisible();
-  await expect(page.getByRole('group', { name: /Gayo Natural/ })).toHaveAttribute('aria-label', /70 g left/);
+  await expect(page.getByText(rp(sum.total))).toBeVisible();
+  await expect(page.getByText(`${rp(sum.avgPerCup)} / cup`)).toBeVisible();
+  await expect(page.getByRole('group', { name: new RegExp(escapeRegExp(first.name)) })).toHaveAttribute(
+    'aria-label',
+    new RegExp(`${Math.round(first.remainingG)} g left`),
+  );
 
   await gotoTab(page, 'Beans');
   await expect(page.getByRole('button', { name: 'Search beans' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add coffee beans' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Active 5' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Archived 1' })).toBeVisible();
-  await expect(page.getByText('Gayo Natural').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: `Active ${beans.length}` })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Archived ${data.beans.length - beans.length}` })).toBeVisible();
+  await expect(page.getByText(first.name).first()).toBeVisible();
 
   await gotoTab(page, 'Journal');
   for (const tab of ['Stickers', 'Timeline', 'Photo grid', 'Carousel', 'Calendar']) {

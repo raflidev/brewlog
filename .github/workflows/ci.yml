@@ -148,3 +148,11 @@ jobs:
       - name: Run E2E tests
         working-directory: e2e
         run: npm test
+
+      - name: Upload E2E artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: brewlog-e2e-artifacts
+          path: build/e2e/test-results
+          retention-days: 14
