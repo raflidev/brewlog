@@ -15,8 +15,6 @@ class StickerStudioScreen extends StatefulWidget {
 
 class _StickerStudioScreenState extends State<StickerStudioScreen> {
   bool crop = true;
-  String aspect = '1:1';
-  double zoom = 1.4;
   int colorIdx = 0;
   double size = 190, angle = 0;
   bool saved = false;
@@ -31,79 +29,123 @@ class _StickerStudioScreenState extends State<StickerStudioScreen> {
       return Scaffold(
         backgroundColor: c.editorBg,
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(children: [
-                  RoundIconButton(icon: Icons.arrow_back_rounded, label: 'Back', onTap: () => Navigator.pop(context)),
-                  Expanded(child: Center(child: Text('Crop for sticker', style: TextStyle(fontFamily: kUi, fontSize: 14.5, fontWeight: FontWeight.w600, color: c.onDark)))),
-                  InkWell(onTap: () => setState(() => zoom = 1.4), child: Text('Reset', style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.onDark))),
-                ]),
-              ),
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(999)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF9FD3A9), shape: BoxShape.circle)),
-                    const SizedBox(width: 6),
-                    Text('Cup detected · auto-crop ready', style: TextStyle(fontSize: 11.5, color: c.onDark)),
-                  ]),
+          bottom: false,
+          child: Column(children: [
+            Container(
+              height: 64,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(children: [
+                Semantics(
+                  button: true,
+                  label: 'Close',
+                  child: InkWell(
+                    onTap: () => Navigator.pop(context),
+                    customBorder: const CircleBorder(),
+                    child: Container(width: 34, height: 34, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.07), shape: BoxShape.circle), child: Icon(Icons.close_rounded, size: 17, color: c.onDark)),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Center(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: AspectRatio(
-                    aspectRatio: aspect == 'Orig.' ? 4 / 3 : (aspect == '4:5' ? 4 / 5 : (aspect == '3:4' ? 3 / 4 : 1)),
-                    child: Stack(fit: StackFit.expand, children: [
-                      Transform.scale(scale: zoom, child: NetworkOrAssetImage(e.image)),
-                      Positioned(left: 14, right: 14, top: 14, bottom: 14, child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.white.withValues(alpha: 0.55)), borderRadius: BorderRadius.circular(8)))),
+                const SizedBox(width: 12),
+                Expanded(child: Text('Auto crop', style: TextStyle(fontFamily: kUi, fontSize: 14.5, fontWeight: FontWeight.w600, color: c.onDark))),
+                InkWell(
+                  onTap: () => Navigator.pop(context),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8), child: Text('Retake', style: TextStyle(fontFamily: kUi, fontSize: 11.5, fontWeight: FontWeight.w500, color: c.sage))),
+                ),
+              ]),
+            ),
+            SizedBox(
+              height: 452,
+              child: Stack(children: [
+                const Positioned.fill(child: ColoredBox(color: Color(0xFF0E0B09))),
+                Center(child: ClipRRect(borderRadius: BorderRadius.circular(22), child: NetworkOrAssetImage(e.image, width: 285, height: 356))),
+                Positioned(
+                  left: 58,
+                  top: 63,
+                  child: Container(
+                    height: 26,
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
+                    decoration: BoxDecoration(color: const Color(0xC916120F), borderRadius: BorderRadius.circular(13)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.check_rounded, size: 12, color: c.sage),
+                      const SizedBox(width: 5),
+                      Text('Cup detected · auto-cropped', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: c.onDark)),
                     ]),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text('ASPECT RATIO', style: TextStyle(fontFamily: kUi, fontSize: 10.5, fontWeight: FontWeight.w600, letterSpacing: 1.3, color: Colors.white.withValues(alpha: 0.55))),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, children: [
-                for (final a in ['Orig.', '1:1', '4:5', '3:4'])
-                  InkWell(
-                    onTap: () => setState(() => aspect = a),
-                    borderRadius: BorderRadius.circular(999),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(color: aspect == a ? c.onDark : c.editorSurface, borderRadius: BorderRadius.circular(999), border: Border.all(color: c.editorBorder)),
-                      child: Text(a, style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: aspect == a ? c.editorBg : c.onDark)),
+              ]),
+            ),
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(color: c.editorSurface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(2)))),
+                    const SizedBox(height: 16),
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Text('AUTO CROP COMPLETE', style: TextStyle(fontFamily: kUi, fontSize: 9.2, fontWeight: FontWeight.w600, letterSpacing: 1.1, color: c.onDark)),
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.check_rounded, size: 12, color: c.sage),
+                        const SizedBox(width: 4),
+                        Text('Sticker ready', style: TextStyle(fontFamily: kUi, fontSize: 9.5, fontWeight: FontWeight.w600, color: c.sage)),
+                      ]),
+                    ]),
+                    const SizedBox(height: 12),
+                    Container(
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(18)),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      child: Column(children: [
+                        _checkRow(c, 'Cup detected', 'Subject centered, edges clear'),
+                        _checkRow(c, 'Auto crop · 4:5', 'Tight, balanced frame, no adjustments needed'),
+                        _checkRow(c, 'Background removed', 'Clean cutout, ready to become a sticker'),
+                      ]),
                     ),
-                  ),
-              ]),
-              const SizedBox(height: 8),
-              Text('${aspect == 'Orig.' ? 'Original' : aspect} · Auto-framed around the cup', style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.5))),
-              const SizedBox(height: 16),
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0x299FD3A9), borderRadius: BorderRadius.circular(999)), child: const Text('Auto Cropped', style: TextStyle(fontFamily: kUi, fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF9FD3A9)))),
-                Text('Cutout applied', style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.5))),
-              ]),
-              const SizedBox(height: 20),
-              Row(children: [
-                Text('Zoom', style: TextStyle(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.6))),
-                Expanded(child: Slider(value: zoom, min: 1, max: 2.4, activeColor: const Color(0xFF9FD3A9), onChanged: (v) => setState(() => zoom = v))),
-                Text('${zoom.toStringAsFixed(1)}×', style: TextStyle(fontFamily: kUi, fontSize: 13, fontWeight: FontWeight.w600, color: c.onDark)),
-              ]),
-              const SizedBox(height: 8),
-              Text('Auto crop + cutout included · fine-tune inside the frame', style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.45))),
-              const SizedBox(height: 24),
-              Row(children: [
-                Expanded(child: Btn(label: 'Cancel', kind: 'ghost', onTap: () => Navigator.pop(context))),
-                const SizedBox(width: 12),
-                Expanded(child: Btn(label: 'Save & make sticker', onTap: () => setState(() => crop = false))),
-              ]),
-            ]),
-          ),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      Icon(Icons.auto_awesome_rounded, size: 12, color: c.sage),
+                      const SizedBox(width: 5),
+                      Expanded(child: Text('No manual crop needed, save and it becomes a sticker.', style: TextStyle(fontSize: 10, height: 1.3, color: c.onDark))),
+                    ]),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      SizedBox(
+                        width: 112,
+                        height: 46,
+                        child: InkWell(
+                          onTap: () => Navigator.pop(context),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(14)),
+                            alignment: Alignment.center,
+                            child: Text('Retake', style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.onDark)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SizedBox(
+                          height: 46,
+                          child: InkWell(
+                            onTap: () => setState(() => crop = false),
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              decoration: BoxDecoration(color: c.onDark, borderRadius: BorderRadius.circular(14)),
+                              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                Icon(Icons.auto_awesome_rounded, size: 16, color: c.editorBg),
+                                const SizedBox(width: 7),
+                                Text('Save & make sticker', style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.editorBg)),
+                              ]),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ]),
+                  ]),
+                ),
+              ),
+            ),
+          ]),
         ),
       );
     }
@@ -208,10 +250,10 @@ class _StickerStudioScreenState extends State<StickerStudioScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Text('Layers', style: TextStyle(fontFamily: kUi, fontSize: 13.5, fontWeight: FontWeight.w600, color: c.espresso)),
-              Text('Auto cup + photo · 2 layers', style: TextStyle(fontSize: 11, color: c.muted)),
+              Text('Auto cup · 1 layer', style: TextStyle(fontSize: 11, color: c.muted)),
             ]),
             const SizedBox(height: 8),
-            Text('Cup and photo layers', style: TextStyle(fontSize: 11, color: c.muted)),
+            Text('Auto-cropped from your photo', style: TextStyle(fontSize: 11, color: c.muted)),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -220,16 +262,6 @@ class _StickerStudioScreenState extends State<StickerStudioScreen> {
                 ClipOval(child: NetworkOrAssetImage(e.image, width: 34, height: 34)),
                 const SizedBox(width: 10),
                 Text('Cup sticker', style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.espresso)),
-              ]),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(color: c.surfaceMuted, borderRadius: BorderRadius.circular(14)),
-              child: Row(children: [
-                NetworkOrAssetImage('assets/img/cafe.jpg', width: 34, height: 34, radius: BorderRadius.circular(10)),
-                const SizedBox(width: 10),
-                Text('Photo layer', style: TextStyle(fontFamily: kUi, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.espresso)),
               ]),
             ),
           ]),
@@ -248,4 +280,24 @@ class _StickerStudioScreenState extends State<StickerStudioScreen> {
       ]),
     );
   }
+
+  Widget _checkRow(BrewColors c, String title, String sub) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: const BoxDecoration(color: Color(0x26A8BBA3), shape: BoxShape.circle),
+            child: Icon(Icons.check_rounded, size: 12, color: c.sage),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: TextStyle(fontFamily: kUi, fontSize: 11.6, fontWeight: FontWeight.w600, color: c.onDark)),
+              const SizedBox(height: 1),
+              Text(sub, style: TextStyle(fontSize: 9.8, color: c.onDark.withValues(alpha: 0.7))),
+            ]),
+          ),
+        ]),
+      );
 }

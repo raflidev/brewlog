@@ -13,7 +13,7 @@ const kFilters = ['All Coffee', 'Home Brew', 'Café', 'Favorites'];
 class JournalScreen extends StatefulWidget {
   final String initialTab;
   final String? day;
-  const JournalScreen({super.key, this.initialTab = 'Timeline', this.day});
+  const JournalScreen({super.key, this.initialTab = 'Stickers', this.day});
   @override
   State<JournalScreen> createState() => _JournalScreenState();
 }
@@ -236,89 +236,134 @@ class _JournalScreenState extends State<JournalScreen> {
     ];
   }
 
-  // ── Stickers ──────────────────────────────────────────────
-  int page = 0;
-
-  List<(String, String, String, List<String>)> _stickerPages(AppStore store) {
-    String dd(DateTime t) => '${pad2(t.day)}.${pad2(t.month)}.${t.year.toString().substring(2)}';
-    final out = <(String, String, String, List<String>)>[];
-    final brews = store.entries.where((e) => e.kind == 'brew').toList();
-    final cafes = store.entries.where((e) => e.kind == 'cafe').toList();
-    if (brews.isNotEmpty) {
-      final e = brews.first;
-      out.add(('slow morning', '${dd(e.at)} · at home', '', [e.image, 'assets/img/cafe.jpg']));
-    }
-    if (cafes.isNotEmpty) {
-      final e = cafes.first;
-      final cafe = e.cafe ?? 'Café';
-      out.add(('afternoon at ${cafe.split(' ').first}', '${dd(e.at)} · $cafe', rp(e.price), [e.image, 'assets/img/iced-latte.jpg']));
-    }
-    if (store.entries.isNotEmpty) {
-      final first = store.entries.first;
-      final sameDay = store.entries.where((x) => dayKey(x.at) == dayKey(first.at)).toList();
-      final total = sameDay.fold<double>(0, (s, x) => s + x.price);
-      out.add(('${sameDay.length} entries, one day', '${dd(first.at)} · ${sameDay.length} logged', rp(total), [first.image, 'assets/img/brew-gayo.jpg', 'assets/img/americano.jpg']));
-    }
-    return out;
-  }
+  // ── Stickers · v156 sticker tray ───────────────────────────
+  static const _trayLayout = [
+    (16.0, 32.0, 182.0),
+    (204.0, 24.0, 138.0),
+    (234.0, 178.0, 104.0),
+    (20.0, 224.0, 150.0),
+    (176.0, 314.0, 122.0),
+    (42.0, 438.0, 134.0),
+    (230.0, 474.0, 88.0),
+  ];
 
   List<Widget> _stickers(BuildContext context) {
     final c = context.c;
-    final pages = _stickerPages(StoreScope.of(context));
-    if (pages.isEmpty) return [const SizedBox(height: 24), Text('No stickers yet.', style: TextStyle(fontSize: 12, color: c.muted))];
-    final p = pages[page % pages.length];
+    final store = StoreScope.of(context);
+    final picks = store.entries.take(_trayLayout.length).toList();
     return [
-      const SizedBox(height: 16),
+      const SizedBox(height: 14),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Eyebrow('STICKER PAGES · ${pages.length} SAVED'),
-        Text('Swipe pages', style: TextStyle(fontSize: 11, color: c.muted)),
+        Eyebrow('STICKER TRAY · ${picks.length} STICKERS'),
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Text('Tap for details', style: TextStyle(fontFamily: kUi, fontSize: 10.5, fontWeight: FontWeight.w600, color: c.primary)),
+          const SizedBox(width: 3),
+          Icon(Icons.north_east_rounded, size: 12, color: c.primary),
+        ]),
       ]),
-      const SizedBox(height: 12),
+      const SizedBox(height: 10),
       Container(
         width: double.infinity,
-        height: 300,
-        padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
-        decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(22)),
-        child: Stack(children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(p.$1, style: TextStyle(fontFamily: kDisplay, fontSize: 32, height: 1.05, color: c.espresso)),
-            const SizedBox(height: 8),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text(p.$2, style: TextStyle(fontSize: 11, color: c.muted)),
-              Text(p.$3, style: TextStyle(fontFamily: kUi, fontSize: 12, fontWeight: FontWeight.w600, color: c.espresso)),
+        decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(28)),
+        child: LayoutBuilder(builder: (_, box) {
+          final scale = box.maxWidth / 358;
+          return SizedBox(
+            height: 562 * scale,
+            child: Stack(children: [
+              for (var i = 0; i < picks.length; i++)
+                Positioned(
+                  left: _trayLayout[i].$1 * scale,
+                  top: _trayLayout[i].$2 * scale,
+                  child: GestureDetector(
+                    onTap: () => _openStickerDetail(context, picks[i]),
+                    child: _sticker(picks[i].image, _trayLayout[i].$3 * scale, square: false),
+                  ),
+                ),
             ]),
-            const Spacer(),
-            Stack(clipBehavior: Clip.none, children: [
-              Positioned(left: 10, top: 30, child: Transform.rotate(angle: -0.12, child: _sticker(p.$4[0], 120, square: true))),
-              if (p.$4.length > 1) Positioned(left: 120, top: 10, child: Transform.rotate(angle: 0.1, child: _sticker(p.$4[1], 130, square: false))),
-            ]),
-          ]),
-          Positioned(top: 0, right: 0, child: Pill('AUTO STICKER', tone: PillTone.glass, fontSize: 9)),
-        ]),
+          );
+        }),
       ),
       const SizedBox(height: 12),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('${pad2(page + 1)} / ${pad2(pages.length)}', style: TextStyle(fontSize: 11, color: c.muted)),
-        Row(children: [
-          RoundIconButton(icon: Icons.chevron_left_rounded, size: 34, label: 'Previous page', onTap: () => setState(() => page = (page + pages.length - 1) % pages.length)),
-          const SizedBox(width: 8),
-          RoundIconButton(icon: Icons.chevron_right_rounded, size: 34, label: 'Next page', onTap: () => setState(() => page = (page + 1) % pages.length)),
-        ]),
+      Row(children: [
+        Icon(Icons.touch_app_rounded, size: 13, color: c.primary),
+        const SizedBox(width: 5),
+        Expanded(child: Text('Tap a sticker to see when, where and how much.', style: TextStyle(fontSize: 11, color: c.muted))),
       ]),
-      const SizedBox(height: 20),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('Sticker tray', style: TextStyle(fontFamily: kUi, fontSize: 14, fontWeight: FontWeight.w600, color: c.espresso)),
-        Text('Drag a sticker onto a page', style: TextStyle(fontSize: 11, color: c.muted)),
-      ]),
-      const SizedBox(height: 12),
-      SizedBox(
-        height: 58,
-        child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (final s in ['assets/img/cup.jpg', 'assets/img/iced-latte.jpg', 'assets/img/cafe.jpg', 'assets/img/brew-gayo.jpg', 'assets/img/kopi-susu.jpg', 'assets/img/americano.jpg'])
-            Padding(padding: const EdgeInsets.only(right: 10), child: ClipOval(child: Image.asset(s, width: 58, height: 58, fit: BoxFit.cover))),
-        ]),
-      ),
     ];
+  }
+
+  Future<void> _openStickerDetail(BuildContext context, Entry e) async {
+    final chips = (e.notes ?? '').split(RegExp(r'[,·.]')).map((s) => s.trim()).where((s) => s.isNotEmpty).take(3).toList();
+    await showSheet(context, (ctx) {
+      final cc = ctx.c;
+      Widget cell(String label, String value, {double size = 12}) => Container(
+            height: 50,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(color: cc.surfaceMuted, borderRadius: BorderRadius.circular(14)),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: TextStyle(fontFamily: kUi, fontSize: 8.6, fontWeight: FontWeight.w600, letterSpacing: 0.9, color: cc.muted)),
+              const SizedBox(height: 1),
+              Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: kUi, fontSize: size, fontWeight: FontWeight.w700, color: cc.espresso)),
+            ]),
+          );
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          ClipOval(child: NetworkOrAssetImage(e.image, width: 62, height: 62)),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Eyebrow('STICKER DETAIL · ${e.kind == 'cafe' ? 'CAFÉ' : 'HOME BREW'}', green: true),
+              const SizedBox(height: 2),
+              Text(e.title, style: TextStyle(fontFamily: kDisplay, fontSize: 24, height: 1.1, fontWeight: FontWeight.w700, color: cc.espresso)),
+              const SizedBox(height: 2),
+              Text('${e.cafe ?? 'At home'}${e.location != null ? ' · ${e.location}' : ''}', style: TextStyle(fontSize: 11, color: cc.muted)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: 'Close',
+            child: InkWell(
+              onTap: () => Navigator.pop(ctx),
+              customBorder: const CircleBorder(),
+              child: Container(width: 32, height: 32, decoration: BoxDecoration(color: cc.surfaceMuted, shape: BoxShape.circle), child: Icon(Icons.close_rounded, size: 15, color: cc.muted)),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        Row(children: [
+          Expanded(child: cell('WHEN', '${shortDay(e.at)} ${e.at.year} · ${timeLabel(e.at)}')),
+          const SizedBox(width: 8),
+          Expanded(child: cell('PRICE', rp(e.price), size: 14)),
+        ]),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: cell('WHERE', e.kind == 'cafe' ? (e.cafe ?? 'Café') : 'At home')),
+          const SizedBox(width: 8),
+          Expanded(child: cell('RATING', '${e.rating} / 5')),
+        ]),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: cc.surfaceMuted, borderRadius: BorderRadius.circular(16)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Eyebrow('TASTING NOTES'),
+            const SizedBox(height: 4),
+            Text(e.notes ?? 'A quiet cup.', style: TextStyle(fontSize: 12, height: 1.4, color: cc.espresso)),
+            if (chips.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(chips.join(' · '), style: TextStyle(fontFamily: kUi, fontSize: 10.5, fontWeight: FontWeight.w500, color: cc.primary)),
+            ],
+          ]),
+        ),
+        const SizedBox(height: 12),
+        Btn(label: 'Open entry', block: true, onTap: () {
+          Navigator.pop(ctx);
+          openEntry(context, e);
+        }),
+      ]);
+    }, bg: context.c.surface);
   }
 
   Widget _sticker(String src, double size, {required bool square}) => Container(

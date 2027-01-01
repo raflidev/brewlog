@@ -86,7 +86,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          SectionHead('Recent brews', linkLabel: 'See journal →', onLink: () => goTab(context, const JournalScreen())),
+          SectionHead('Recent brews', linkLabel: 'See journal →', onLink: () => goTab(context, const JournalScreen(initialTab: 'Timeline'))),
           SizedBox(
             height: 200,
             child: ListView.separated(

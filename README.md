@@ -52,11 +52,11 @@ a brew, log a café, or add beans. The heatmap expands into a full year view wit
 streak and a day-by-day sheet.
 
 ### Journal
-Five ways to look at the same history. **Timeline** groups entries by day with photos, prices
-and ratings, and lets you swipe an entry to favourite or delete it. **Photo grid** is a wall of
-every cup. **Stickers** holds the sticker cards you made. **Carousel** flips through entries one
-by one. **Calendar** shows the month as a grid, so you can see at a glance which days had coffee.
-Filter everything by All Coffee, Home Brew, Café, or Favourites.
+Opens on the **sticker tray**, a wall of your coffee stickers in different sizes. Tap one for a
+sheet with when, where, how much and how it tasted, or jump straight to the full entry. The tabs
+cover the rest: **Timeline** groups entries by day and swipes to favourite or delete (with undo),
+**Photo grid** is a wall of every cup, **Carousel** flips through entries, **Calendar** shows the
+month as a grid. Filter everything by All Coffee, Home Brew, Café, or Favourites.
 
 ### Your beans
 Your shelf, not a spreadsheet. Each bag shows a photo, how many grams are left, the cost per
@@ -72,8 +72,9 @@ place, price, rating and photo. Either entry can be opened later to read the who
 that cup, log it again, or turn it into a sticker.
 
 ### Sticker studio
-Crop a photo, pick a card colour, place the layers, adjust size and angle, and save it as a
-sticker card. Your journal becomes a scrapbook of mornings rather than a list of rows.
+Brewlog crops and cuts out the cup for you. A short auto crop screen confirms cup detected,
+4:5 frame and background removed, then you pick a card colour, adjust size and angle, and save
+it as a sticker card. Your journal becomes a scrapbook of mornings rather than a list of rows.
 
 ### Insights
 Coffee, in numbers. Pick a month and see your budget and how much is left, your average spend
