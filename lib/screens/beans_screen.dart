@@ -42,7 +42,6 @@ class _BeansScreenState extends State<BeansScreen> {
     final favs = store.favoritesOrder.map((id) => store.beans.where((b) => b.id == id).firstOrNull).whereType<Bean>().toList();
 
     return ScreenScaffold(
-      bottom: FloatingNav(index: 1, onAdd: () => openQuickAdd(context)),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

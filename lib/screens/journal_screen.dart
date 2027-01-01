@@ -62,7 +62,6 @@ class _JournalScreenState extends State<JournalScreen> {
     final list = filtered;
 
     return ScreenScaffold(
-      bottom: FloatingNav(index: 3, onAdd: () => openQuickAdd(context)),
       content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SizedBox(height: 14),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

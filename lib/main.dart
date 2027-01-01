@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'store.dart';
 import 'theme.dart';
-import 'screens/home_screen.dart';
+import 'screens/root_shell.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,7 +52,7 @@ class _BrewlogAppState extends State<BrewlogApp> {
                 ),
               );
             },
-            home: store.loaded ? const HomeScreen() : const _Splash(),
+            home: store.loaded ? const RootShell() : const _Splash(),
           );
         },
       ),

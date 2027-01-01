@@ -39,7 +39,6 @@ class SettingsScreen extends StatelessWidget {
         ));
 
     return ScreenScaffold(
-      bottom: FloatingNav(index: -1, onAdd: () => openQuickAdd(context)),
       header: const TopBar(title: 'Settings'),
       content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SizedBox(height: 8),

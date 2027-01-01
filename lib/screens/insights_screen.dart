@@ -65,7 +65,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
     labels.toString();
 
     return ScreenScaffold(
-      bottom: FloatingNav(index: 4, onAdd: () => openQuickAdd(context)),
       content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SizedBox(height: 14),
         Eyebrow('INSIGHTS · ${kMonthsLong[m - 1].toUpperCase()} $y', green: true),

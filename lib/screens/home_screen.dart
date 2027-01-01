@@ -5,15 +5,13 @@ import '../store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/charts.dart';
+import 'root_shell.dart';
 import 'shell.dart';
 import 'activity_screen.dart';
 import 'bean_detail_screen.dart';
-import 'beans_screen.dart';
 import 'log_brew_screen.dart';
 import 'log_cafe_screen.dart';
 import 'add_bean_screen.dart';
-import 'journal_screen.dart';
-import 'insights_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -31,7 +29,6 @@ class HomeScreen extends StatelessWidget {
     final firstName = store.settings.name.split(' ').first;
 
     return ScreenScaffold(
-      bottom: FloatingNav(index: 0, onAdd: () => openQuickAdd(context)),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -62,7 +59,7 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Text('${greeting(now)}, $firstName. The kettle is already warm.', style: TextStyle(fontSize: 13.5, color: c.muted)),
           const SizedBox(height: 20),
-          _Overview(sum: sum, monthLabel: kMonthsLong[now.month - 1].toUpperCase(), onInsights: () => goTab(context, const InsightsScreen())),
+          _Overview(sum: sum, monthLabel: kMonthsLong[now.month - 1].toUpperCase(), onInsights: () => shell.go(3)),
           const SizedBox(height: 16),
           _ActivityCard(days: days, streak: st, year: now.year),
           const SizedBox(height: 16),
@@ -74,7 +71,7 @@ class HomeScreen extends StatelessWidget {
             Expanded(child: _QuickAction(icon: Icons.inventory_2_outlined, label: 'Add Coffee Beans', color: c.primary, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddBeanScreen())))),
           ]),
           const SizedBox(height: 24),
-          SectionHead('Your beans', badges: [Pill('${activeBeans.length} active', tone: PillTone.green)], linkLabel: 'Manage →', onLink: () => goTab(context, const BeansScreen())),
+          SectionHead('Your beans', badges: [Pill('${activeBeans.length} active', tone: PillTone.green)], linkLabel: 'Manage →', onLink: () => shell.go(1)),
           SizedBox(
             height: 196,
             child: ListView.separated(
@@ -86,7 +83,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          SectionHead('Recent brews', linkLabel: 'See journal →', onLink: () => goTab(context, const JournalScreen(initialTab: 'Timeline'))),
+          SectionHead('Recent brews', linkLabel: 'See journal →', onLink: () => shell.goJournal('Timeline', null)),
           SizedBox(
             height: 200,
             child: ListView.separated(

@@ -3,43 +3,12 @@ import '../fmt.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'beans_screen.dart';
-import 'home_screen.dart';
-import 'insights_screen.dart';
-import 'journal_screen.dart';
+import 'root_shell.dart';
 import 'log_brew_screen.dart';
 import 'log_cafe_screen.dart';
 import 'add_bean_screen.dart';
 import 'entry_detail_screen.dart';
 import '../store.dart';
-
-/// Tab-level navigation. A cross fade with a hair of scale, no zoom, and no
-/// route stacking: switching tabs should feel like turning a page, not a pop.
-Route<T> fadeThroughRoute<T>(Widget page) {
-  return PageRouteBuilder<T>(
-    transitionDuration: const Duration(milliseconds: 280),
-    reverseTransitionDuration: const Duration(milliseconds: 220),
-    pageBuilder: (_, __, ___) => page,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.985, end: 1).animate(curved),
-          child: child,
-        ),
-      );
-    },
-  );
-}
-
-void goTab(BuildContext context, Widget page) {
-  Navigator.of(context).pushAndRemoveUntil(fadeThroughRoute(page), (r) => false);
-}
 
 class ScreenScaffold extends StatelessWidget {
   final Widget? header;
@@ -68,32 +37,45 @@ class ScreenScaffold extends StatelessWidget {
 
 class FloatingNav extends StatelessWidget {
   final int index; // 0 home, 1 beans, 3 journal, 4 insights
+  final ValueChanged<int> onSelect;
   final VoidCallback onAdd;
-  const FloatingNav({super.key, required this.index, required this.onAdd});
+  const FloatingNav({super.key, required this.index, required this.onSelect, required this.onAdd});
+
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    Widget item(int i, IconData icon, String label, Widget page) {
+    Widget item(int i, IconData icon, String label) {
       final on = i == index;
       return Expanded(
-        child: InkWell(
-          onTap: () => goTab(context, page),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 42,
-              height: 34,
-              decoration: BoxDecoration(color: on ? c.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(12)),
-              child: Icon(icon, size: 20, color: on ? c.primary : c.muted),
-            ),
-            const SizedBox(height: 2),
-            Text(label, style: TextStyle(fontFamily: kUi, fontSize: 9.5, fontWeight: FontWeight.w600, color: on ? c.primary : c.muted)),
-          ]),
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: InkWell(
+            onTap: () => onSelect(i),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                width: 42,
+                height: 34,
+                decoration: BoxDecoration(color: on ? c.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(12)),
+                child: AnimatedScale(
+                  scale: on ? 1.08 : 1,
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  child: Icon(icon, size: 20, color: on ? c.primary : c.muted),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(label, style: TextStyle(fontFamily: kUi, fontSize: 9.5, fontWeight: FontWeight.w600, color: on ? c.primary : c.muted)),
+            ]),
+          ),
         ),
       );
     }
 
     return Padding(
-      padding: EdgeInsets.only(bottom: 12 + MediaQuery.of(context).padding.bottom * 0.0),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Center(
         child: Container(
           width: 358,
@@ -105,8 +87,8 @@ class FloatingNav extends StatelessWidget {
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 30, offset: const Offset(0, 12))],
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            item(0, Icons.home_outlined, 'Home', const HomeScreen()),
-            item(1, Icons.coffee_outlined, 'Beans', const BeansScreen()),
+            item(0, Icons.home_outlined, 'Home'),
+            item(1, Icons.coffee_outlined, 'Beans'),
             Semantics(
               button: true,
               label: 'Quick add',
@@ -121,8 +103,8 @@ class FloatingNav extends StatelessWidget {
                 ),
               ),
             ),
-            item(3, Icons.menu_book_outlined, 'Journal', const JournalScreen()),
-            item(4, Icons.bar_chart_rounded, 'Insights', const InsightsScreen()),
+            item(3, Icons.menu_book_outlined, 'Journal'),
+            item(4, Icons.bar_chart_rounded, 'Insights'),
           ]),
         ),
       ),
@@ -242,7 +224,8 @@ Future<void> openDaySheet(BuildContext context, String day) async {
       const SizedBox(height: 8),
       Btn(label: 'Open this day in journal', block: true, onTap: () {
         Navigator.pop(ctx);
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => JournalScreen(initialTab: 'Timeline', day: day)));
+        Navigator.of(context).popUntil((r) => r.isFirst);
+        shell.goJournal('Timeline', day);
       }),
     ]);
   });
