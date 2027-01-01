@@ -19,7 +19,8 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "9.3.1" apply false
+    // AGP 9.3.1 crashes lint on JDK 17 (List.removeLast in intellij-core, issue 522845800); fixed in 9.3.2.
+    id("com.android.application") version "9.3.3" apply false
     id("org.jetbrains.kotlin.android") version "2.4.20" apply false
 }
 
