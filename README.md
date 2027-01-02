@@ -62,15 +62,17 @@ month as a grid. Filter everything by All Coffee, Home Brew, Café, or Favourite
 Your shelf, not a spreadsheet. Each bag shows a photo, how many grams are left, the cost per
 brew, roast level and process, with Active and Archived tabs, a favourites strip, search and
 sort. Open a bag to see its stock bar, cost per cup, brew history and a button to brew with it.
-Adding a bag shows the cost per gram, cost per brew and servings before you save.
+Adding a bag shows the cost per gram, cost per brew and servings before you save, and lets you
+take or pick a photo of the packaging.
 
 ### Logging
 **Log a brew** walks through the bean, the method (V60, Immersion, AeroPress, French Press,
 Espresso, Cold Brew, Clever Dripper, or your own), dose, water, time, temperature, extras, a
 rating and notes. Photos are optional: attach a gallery while logging, or open the saved brew
 later to add or remove photos without re-logging it. Brewing deducts stock from the bag for you.
-**Log a café** records the café, place, price, rating and photo. Either entry can be opened later
-to read the whole story of that cup, log it again, or turn it into a sticker.
+**Log a café** records the café, place, price, rating and photo (from your gallery or camera).
+Either entry can be opened later to read the whole story of that cup, log it again, or turn it
+into a sticker.
 
 ### Sticker studio
 Brewlog crops and cuts out the cup for you. A short auto crop screen confirms cup detected,
@@ -92,7 +94,8 @@ reminders, units and a profile card. Everything is saved on the device.
 
 ## Good to know
 
-- **Private by default.** Everything lives on your phone. No sign-up, no cloud, no analytics.
+- **Private by default.** Everything lives on your phone. A fresh install starts empty and asks
+  for your name and email once; there is no sign-up, no cloud and no analytics.
 - **Works offline.** Log a cup on the train; the numbers are already on your device. Writes are
   double-buffered and schema-versioned, so app updates never wipe your log.
 - **Backup and restore.** Settings → *Backup data* copies your whole journal as JSON; paste it back

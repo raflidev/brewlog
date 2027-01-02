@@ -106,8 +106,10 @@ Brew entries carry an optional `photos` gallery (schema v3). Photos are picked w
 JPEG data URIs: `lib/photos.dart` passes small JPEGs through and otherwise resizes to 960 px /
 quality 72, with at most 8 photos per entry. That keeps the single JSON document small enough
 for web `localStorage`; on web the browser storage quota is the practical ceiling (a few dozen
-photos), so heavy galleries should be backed up/exported. iOS needs
-`NSPhotoLibraryUsageDescription` in `Info.plist`.
+photos), so heavy galleries should be backed up/exported. Bean packaging and café cover photos
+use `lib/widgets/photo_picker.dart` (a small gallery/camera sheet that re-encodes the chosen
+image to a JPEG data URI). iOS needs both `NSPhotoLibraryUsageDescription` and
+`NSCameraUsageDescription` in `Info.plist`.
 
 ## CI and releases
 
