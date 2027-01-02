@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/root_shell.dart';
 
 void main() {
@@ -9,13 +10,15 @@ void main() {
 }
 
 class BrewlogApp extends StatefulWidget {
-  const BrewlogApp({super.key});
+  /// Optional store for tests; the app creates its own otherwise.
+  final AppStore? store;
+  const BrewlogApp({super.key, this.store});
   @override
   State<BrewlogApp> createState() => _BrewlogAppState();
 }
 
 class _BrewlogAppState extends State<BrewlogApp> {
-  final AppStore store = AppStore();
+  late final AppStore store = widget.store ?? AppStore();
 
   @override
   void initState() {
@@ -52,7 +55,7 @@ class _BrewlogAppState extends State<BrewlogApp> {
                 ),
               );
             },
-            home: store.loaded ? const RootShell() : const _Splash(),
+            home: store.loaded ? (store.settings.hasProfile ? const RootShell() : const OnboardingScreen()) : const _Splash(),
           );
         },
       ),

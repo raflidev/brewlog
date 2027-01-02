@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -12,14 +13,63 @@ import 'package:brewlog/theme.dart';
 
 import 'helpers.dart';
 
+Future<AppStore> _seededStore() async {
+  final bean = Bean(
+    id: 'kintamani',
+    name: 'Kintamani Washed',
+    roastery: 'Halaman Roastery',
+    origin: 'Bali, Indonesia',
+    roast: 'Medium',
+    process: 'Washed',
+    price: 150000,
+    weightG: 250,
+    doseG: 15,
+    purchased: '2026-01-01',
+    roasted: '2026-01-01',
+    notes: 'Citrus, jasmine, clean finish',
+    image: 'assets/img/kintamani.jpg',
+    remainingG: 160,
+  );
+  final entry = Entry(
+    id: 'e1',
+    kind: 'brew',
+    title: bean.name,
+    beanId: bean.id,
+    method: 'V60',
+    doseG: 15,
+    waterMl: 240,
+    tempC: 92,
+    time: '2:30',
+    grind: 'Medium-fine',
+    ratio: '1:16',
+    price: 9000,
+    rating: 4.5,
+    notes: 'Clean, floral',
+    at: DateTime(2026, 1, 1, 8, 0),
+    image: 'assets/img/brew-gayo.jpg',
+  );
+  SharedPreferences.setMockInitialValues({
+    'brewlog-v1': jsonEncode({
+      'schemaVersion': kDataSchemaVersion,
+      'savedAt': DateTime.now().toUtc().toIso8601String(),
+      'beans': [bean.toJson()],
+      'entries': [entry.toJson()],
+      'settings': AppSettings(name: 'Raka Pratama', email: 'raka@brewlog.id').toJson(),
+      'favoritesOrder': <String>[],
+      'tombstones': <Map<String, dynamic>>[],
+    }),
+  });
+  final store = AppStore(backupFile: const NoBackupFile());
+  await store.init();
+  return store;
+}
+
 void main() {
   setUpAll(loadTestFonts);
 
   testWidgets('a saved brew starts with no photos and can remove one later', (tester) async {
     usePhoneViewport(tester);
-    SharedPreferences.setMockInitialValues({});
-    final store = AppStore(backupFile: const NoBackupFile());
-    await store.init();
+    final store = await _seededStore();
     final entry = store.entries.firstWhere((e) => e.kind == 'brew');
 
     final semantics = tester.ensureSemantics();
@@ -53,9 +103,7 @@ void main() {
 
   testWidgets('a broken photo reference falls back without throwing', (tester) async {
     usePhoneViewport(tester);
-    SharedPreferences.setMockInitialValues({});
-    final store = AppStore(backupFile: const NoBackupFile());
-    await store.init();
+    final store = await _seededStore();
     final brew = store.entries.firstWhere((e) => e.kind == 'brew');
     store.updateEntry(brew.id, (e) => e.photos = ['data:image/jpeg;base64,AAAA']);
 

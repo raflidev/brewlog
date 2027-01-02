@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { seedPayload } from './seed.js';
 
 /// Flutter web only exposes its accessibility tree after the hidden
 /// "Enable accessibility" button is activated. Playwright then drives the
@@ -10,6 +11,10 @@ export async function enableSemantics(page) {
 
 export async function openApp(page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  // The app starts empty and asks for a name/email; seed the demo payload this suite drives.
+  const seeded = JSON.stringify(JSON.stringify(seedPayload()));
+  await page.evaluate((value) => localStorage.setItem('flutter.brewlog-v1', value), seeded);
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await enableSemantics(page);
   await expect(page.getByText('Time for a brew.')).toBeVisible({ timeout: 20_000 });
 }

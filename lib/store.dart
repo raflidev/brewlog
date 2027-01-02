@@ -106,10 +106,10 @@ class AppStore extends ChangeNotifier {
       }
     }
     if (!applied) {
-      final seed = buildSeed();
-      beans = seed.beans;
-      entries = seed.entries;
-      favoritesOrder = seed.favoritesOrder;
+      // A fresh install starts empty; name and email are asked on onboarding.
+      beans = [];
+      entries = [];
+      favoritesOrder = [];
       settings = AppSettings();
       tombstones = [];
     }
@@ -199,6 +199,21 @@ class AppStore extends ChangeNotifier {
     return b;
   }
 
+  void deleteBean(String id) {
+    beans.removeWhere((b) => b.id == id);
+    _tombstone('bean', id);
+    notifyListeners();
+    persist();
+  }
+
+  void restoreBean(Bean b) {
+    if (beans.any((x) => x.id == b.id)) return;
+    beans.insert(0, b);
+    _untombstone('bean', b.id);
+    notifyListeners();
+    persist();
+  }
+
   void updateBean(String id, void Function(Bean b) change) {
     final idx = beans.indexWhere((b) => b.id == id);
     if (idx >= 0) {
@@ -221,10 +236,9 @@ class AppStore extends ChangeNotifier {
   }
 
   void resetAll() {
-    final seed = buildSeed();
-    beans = seed.beans;
-    entries = seed.entries;
-    favoritesOrder = seed.favoritesOrder;
+    beans = [];
+    entries = [];
+    favoritesOrder = [];
     settings = AppSettings();
     tombstones = [];
     notifyListeners();

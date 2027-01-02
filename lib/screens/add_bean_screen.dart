@@ -4,6 +4,7 @@ import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/photo_picker.dart';
 import 'shell.dart';
 
 class AddBeanScreen extends StatefulWidget {
@@ -35,6 +36,11 @@ class _AddBeanScreenState extends State<AddBeanScreen> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _choosePhoto() async {
+    final picked = await pickPhoto(context, title: 'Packaging photo');
+    if (picked != null && mounted) setState(() => image = picked);
   }
 
   void save() {
@@ -71,7 +77,7 @@ class _AddBeanScreenState extends State<AddBeanScreen> {
       content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SizedBox(height: 4),
         InkWell(
-          onTap: () => setState(() => image = image == 'assets/img/kerinci.jpg' ? 'assets/img/kopi-susu.jpg' : 'assets/img/kerinci.jpg'),
+          onTap: _choosePhoto,
           borderRadius: BorderRadius.circular(20),
           child: Container(
             padding: const EdgeInsets.all(14),
@@ -85,7 +91,7 @@ class _AddBeanScreenState extends State<AddBeanScreen> {
                   Text('Tap to change · gallery or camera', style: TextStyle(fontSize: 11.5, color: c.muted)),
                 ]),
               ),
-              RoundIconButton(icon: Icons.add_photo_alternate_outlined, size: 34, label: 'Change photo', onTap: () => setState(() => image = image == 'assets/img/kerinci.jpg' ? 'assets/img/kopi-susu.jpg' : 'assets/img/kerinci.jpg')),
+              RoundIconButton(icon: Icons.add_photo_alternate_outlined, size: 34, label: 'Change photo', onTap: _choosePhoto),
             ]),
           ),
         ),

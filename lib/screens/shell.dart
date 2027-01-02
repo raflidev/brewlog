@@ -221,7 +221,8 @@ class _NavAddButtonState extends State<_NavAddButton> {
 /// Bottom quick-action sheet ("What are we logging?").
 Future<void> openQuickAdd(BuildContext context) async {
   final store = StoreScope.read(context);
-  final usualBean = store.beans.firstWhere((b) => !b.archived);
+  final active = store.beans.where((b) => !b.archived).toList();
+  final usualBean = active.isNotEmpty ? active.first : null;
   final lastBrew = store.entries.where((e) => e.kind == 'brew' && e.beanId != null).toList();
   final bean = lastBrew.isNotEmpty ? (store.beans.where((b) => b.id == lastBrew.first.beanId).firstOrNull ?? usualBean) : usualBean;
   await showSheet(context, (ctx) {
@@ -231,12 +232,16 @@ Future<void> openQuickAdd(BuildContext context) async {
       const SizedBox(height: 4),
       Text('What are we logging?', style: Theme.of(ctx).textTheme.headlineMedium),
       const SizedBox(height: 16),
-      _option(ctx, Icons.coffee_outlined, c.primary, c.primarySoft, 'Log a Brew', 'Use ${bean.doseG} g from ${bean.name}', trailing: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      _option(ctx, Icons.coffee_outlined, c.primary, c.primarySoft, 'Log a Brew', bean != null ? 'Use ${bean.doseG} g from ${bean.name}' : 'Add coffee beans first', trailing: bean != null ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text(rp(bean.costPerCup), style: TextStyle(fontFamily: kUi, fontSize: 13, fontWeight: FontWeight.w600, color: c.espresso)),
         Text('estimated', style: TextStyle(fontSize: 11, color: c.muted)),
-      ]), onTap: () {
+      ]) : null, onTap: () {
         Navigator.pop(ctx);
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => LogBrewScreen(beanId: bean.id)));
+        if (bean == null) {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddBeanScreen()));
+        } else {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => LogBrewScreen(beanId: bean.id)));
+        }
       }),
       const SizedBox(height: 10),
       _option(ctx, Icons.camera_alt_outlined, c.caramel, c.caramelSoft, 'Log Café Coffee', 'Capture a café moment', onTap: () {

@@ -4,6 +4,7 @@ import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/photo_picker.dart';
 import 'shell.dart';
 
 class LogCafeScreen extends StatefulWidget {
@@ -42,6 +43,11 @@ class _LogCafeScreenState extends State<LogCafeScreen> {
 
   double get price => double.tryParse(priceCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
 
+  Future<void> _choosePhoto() async {
+    final picked = await pickPhoto(context, title: 'Edit photo');
+    if (picked != null && mounted) setState(() => image = picked);
+  }
+
   void save() {
     if (nameCtrl.text.trim().isEmpty) return;
     StoreScope.read(context).addEntry(Entry(
@@ -68,19 +74,22 @@ class _LogCafeScreenState extends State<LogCafeScreen> {
       header: const TopBar(title: 'Log café coffee'),
       content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: Stack(children: [
-            NetworkOrAssetImage(image, width: double.infinity, height: 220),
-            Positioned(
-              right: 12,
-              bottom: 12,
-              child: InkWell(
-                onTap: () => setState(() => image = image == 'assets/img/iced-latte.jpg' ? 'assets/img/cafe.jpg' : 'assets/img/iced-latte.jpg'),
-                child: Pill('Edit photo', tone: PillTone.glass, leading: const Icon(Icons.add_a_photo_outlined, size: 13, color: Color(0xFF1B1F1C))),
+        GestureDetector(
+          onTap: _choosePhoto,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Stack(children: [
+              NetworkOrAssetImage(image, width: double.infinity, height: 220),
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: InkWell(
+                  onTap: _choosePhoto,
+                  child: Pill('Edit photo', tone: PillTone.glass, leading: const Icon(Icons.add_a_photo_outlined, size: 13, color: Color(0xFF1B1F1C))),
+                ),
               ),
-            ),
-          ]),
+            ]),
+          ),
         ),
         const SizedBox(height: 16),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [

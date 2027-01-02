@@ -4,6 +4,7 @@ import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/delete_item.dart';
 import '../widgets/photo_gallery.dart';
 import 'shell.dart';
 import 'log_brew_screen.dart';
@@ -36,6 +37,14 @@ class EntryDetailScreen extends StatelessWidget {
           Expanded(child: Btn(label: 'Favorite', kind: 'ghost', icon: e.favorite ? Icons.star_rounded : Icons.star_border_rounded, onTap: () => store.toggleFavorite(e.id))),
           const SizedBox(width: 10),
           Expanded(child: Btn(label: 'Log again', icon: Icons.refresh_rounded, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => e.kind == 'brew' ? LogBrewScreen(beanId: e.beanId) : const LogCafeScreen())))),
+          const SizedBox(width: 10),
+          DeleteItemButton(
+            iconOnly: true,
+            label: 'Delete entry',
+            title: 'Delete ${e.title}?',
+            message: 'Removes this ${e.kind == 'brew' ? 'brew' : 'café visit'} from your journal and backups.',
+            onDelete: () => _deleteEntry(context, store, e),
+          ),
         ]),
       ),
       content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -165,6 +174,18 @@ class EntryDetailScreen extends StatelessWidget {
         ],
       ]),
     );
+  }
+
+  void _deleteEntry(BuildContext context, AppStore store, Entry e) {
+    final copy = Entry.fromJson(e.toJson());
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    store.deleteEntry(e.id);
+    messenger?.showSnackBar(SnackBar(
+      content: const Text('Entry deleted'),
+      behavior: SnackBarBehavior.floating,
+      action: SnackBarAction(label: 'Undo', onPressed: () => store.restoreEntry(copy)),
+    ));
   }
 
   Widget _stat(BuildContext context, String label, String value) {

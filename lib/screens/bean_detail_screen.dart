@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import '../fmt.dart';
+import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/delete_item.dart';
 import 'shell.dart';
 import 'log_brew_screen.dart';
 
@@ -98,13 +100,31 @@ class BeanDetailScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 16),
-        Row(children: [
+        Wrap(spacing: 10, runSpacing: 8, children: [
           Btn(label: bean.archived ? 'Restore to shelf' : 'Archive', kind: 'ghost', small: true, onTap: () => store.updateBean(bean.id, (b) => b.archived = !b.archived)),
-          const SizedBox(width: 10),
           Btn(label: 'Refill stock', kind: 'ghost', small: true, onTap: () => store.updateBean(bean.id, (b) => b.remainingG = b.weightG.toDouble())),
+          DeleteItemButton(
+            label: 'Delete bean',
+            small: true,
+            title: 'Delete ${bean.name}?',
+            message: 'Removes this bag from your shelf and backups. Brew entries in your journal stay.',
+            onDelete: () => _deleteBean(context, store, bean),
+          ),
         ]),
       ]),
     );
+  }
+
+  void _deleteBean(BuildContext context, AppStore store, Bean bean) {
+    final copy = Bean.fromJson(bean.toJson());
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    Navigator.of(context).pop();
+    store.deleteBean(bean.id);
+    messenger?.showSnackBar(SnackBar(
+      content: const Text('Bean deleted'),
+      behavior: SnackBarBehavior.floating,
+      action: SnackBarAction(label: 'Undo', onPressed: () => store.restoreBean(copy)),
+    ));
   }
 
   Widget _stat(BuildContext context, String label, String value) {

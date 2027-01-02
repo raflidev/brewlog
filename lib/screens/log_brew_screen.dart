@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/photo_gallery.dart';
 import 'shell.dart';
+import 'add_bean_screen.dart';
 
 void openLogBrew(BuildContext context, [String? beanId]) {
   Navigator.push(context, MaterialPageRoute(builder: (_) => LogBrewScreen(beanId: beanId)));
@@ -19,7 +20,7 @@ class LogBrewScreen extends StatefulWidget {
 }
 
 class _LogBrewScreenState extends State<LogBrewScreen> {
-  late Bean bean;
+  Bean? bean;
   String method = 'V60';
   int dose = 10, water = 160, temp = 92;
   String grind = 'Medium-fine';
@@ -38,9 +39,12 @@ class _LogBrewScreenState extends State<LogBrewScreen> {
     super.initState();
     final store = StoreScope.read(context);
     final active = store.beans.where((b) => !b.archived).toList();
-    bean = store.beans.where((b) => b.id == widget.beanId).firstOrNull ?? (active.isNotEmpty ? active.first : store.beans.first);
-    dose = bean.doseG;
-    water = bean.doseG * 16;
+    final picked = store.beans.where((b) => b.id == widget.beanId).firstOrNull ?? (active.isNotEmpty ? active.first : store.beans.firstOrNull);
+    bean = picked;
+    if (picked != null) {
+      dose = picked.doseG;
+      water = picked.doseG * 16;
+    }
     notes = TextEditingController(text: 'Dark cocoa, plum, silky body');
     when = DateTime.now();
     timeCtrl = TextEditingController(text: '2:30');
@@ -54,7 +58,7 @@ class _LogBrewScreenState extends State<LogBrewScreen> {
   }
 
   double get extraAdd => kExtras.firstWhere((e) => e.$1 == extra, orElse: () => ('No extras', 0)).$2.toDouble();
-  double get cost => bean.costPerCup.roundToDouble() + extraAdd;
+  double get cost => (bean?.costPerCup ?? 0).roundToDouble() + extraAdd;
   String get ratio => '1:${dose > 0 ? (water / dose).round() : 0}';
 
   Future<void> pickBean() async {
@@ -88,11 +92,13 @@ class _LogBrewScreenState extends State<LogBrewScreen> {
 
   void save() {
     final store = StoreScope.read(context);
+    final b = bean;
+    if (b == null) return;
     final e = Entry(
       id: '',
       kind: 'brew',
-      title: bean.name,
-      beanId: bean.id,
+      title: b.name,
+      beanId: b.id,
       method: method,
       doseG: dose,
       waterMl: water,
@@ -116,7 +122,28 @@ class _LogBrewScreenState extends State<LogBrewScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final tooMuch = dose > bean.remainingG;
+    final b = bean;
+    if (b == null) {
+      return ScreenScaffold(
+        header: const TopBar(title: 'Log a brew'),
+        content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SizedBox(height: 24),
+          CardBox(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+            child: Column(children: [
+              Icon(Icons.coffee_outlined, size: 28, color: c.muted),
+              const SizedBox(height: 10),
+              Text('No beans yet', style: TextStyle(fontFamily: kUi, fontSize: 14, fontWeight: FontWeight.w600, color: c.espresso)),
+              const SizedBox(height: 4),
+              Text('Add a bag of coffee beans before logging a brew.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.muted)),
+              const SizedBox(height: 16),
+              Btn(label: 'Add coffee beans', block: true, icon: Icons.add_rounded, onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const AddBeanScreen()))),
+            ]),
+          ),
+        ]),
+      );
+    }
+    final tooMuch = dose > b.remainingG;
     return ScreenScaffold(
       bottomPad: 140,
       header: const TopBar(title: 'Log a brew'),
@@ -126,16 +153,16 @@ class _LogBrewScreenState extends State<LogBrewScreen> {
           onTap: pickBean,
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            NetworkOrAssetImage(bean.image, width: 54, height: 54, radius: BorderRadius.circular(14)),
+            NetworkOrAssetImage(b.image, width: 54, height: 54, radius: BorderRadius.circular(14)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(bean.name, style: TextStyle(fontFamily: kUi, fontSize: 15, fontWeight: FontWeight.w600, color: c.espresso)),
-                Text('${bean.roastery} · ${bean.remainingG.round()} g left', style: TextStyle(fontSize: 11.5, color: c.muted)),
+                Text(b.name, style: TextStyle(fontFamily: kUi, fontSize: 15, fontWeight: FontWeight.w600, color: c.espresso)),
+                Text('${b.roastery} · ${b.remainingG.round()} g left', style: TextStyle(fontSize: 11.5, color: c.muted)),
               ]),
             ),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(rp(bean.costPerCup), style: TextStyle(fontFamily: kUi, fontSize: 13.5, fontWeight: FontWeight.w600, color: c.espresso)),
+              Text(rp(b.costPerCup), style: TextStyle(fontFamily: kUi, fontSize: 13.5, fontWeight: FontWeight.w600, color: c.espresso)),
               Text('per brew', style: TextStyle(fontSize: 11, color: c.muted)),
             ]),
             const SizedBox(width: 6),
@@ -224,7 +251,7 @@ class _LogBrewScreenState extends State<LogBrewScreen> {
           ]),
           Text(rp(cost), style: TextStyle(fontFamily: kUi, fontSize: 18, fontWeight: FontWeight.w700, color: c.espresso)),
         ]),
-        if (tooMuch) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Not enough beans — ${bean.remainingG.round()} g left, dose is $dose g.', style: TextStyle(fontSize: 11, color: c.danger))),
+        if (tooMuch) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Not enough beans — ${b.remainingG.round()} g left, dose is $dose g.', style: TextStyle(fontSize: 11, color: c.danger))),
         const SizedBox(height: 12),
         Btn(label: 'Save brew · ${rp(cost)}', block: true, onTap: tooMuch ? null : save),
       ]),

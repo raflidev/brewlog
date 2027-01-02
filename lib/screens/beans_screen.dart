@@ -86,6 +86,27 @@ class _BeansScreenState extends State<BeansScreen> {
             ),
           ]),
           const SizedBox(height: 8),
+          if (list.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: CardBox(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+                child: Column(children: [
+                  Icon(Icons.coffee_outlined, size: 28, color: c.muted),
+                  const SizedBox(height: 10),
+                  Text(
+                    tab == 'archived' ? 'No archived beans' : (q.isNotEmpty ? 'No beans match your search' : 'No beans yet'),
+                    style: TextStyle(fontFamily: kUi, fontSize: 14, fontWeight: FontWeight.w600, color: c.espresso),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    tab == 'archived' ? 'Beans you archive will show up here.' : 'Tap + to add your first bag of coffee beans.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: c.muted),
+                  ),
+                ]),
+              ),
+            ),
           for (final b in list) Padding(
             padding: const EdgeInsets.only(top: 16),
             child: _FeaturedBean(bean: b, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BeanDetailScreen(beanId: b.id)))),

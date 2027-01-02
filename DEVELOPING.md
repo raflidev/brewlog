@@ -44,7 +44,7 @@ photos attached at log time or added/removed later, logging a café,
 adding beans, journal filters/search/swipe-delete undo, entry detail (favorite, sticker studio),
 the appearance switch, profile edit, clipboard backup/restore, CSV export and the 430 px wide
 screen cap. Each test starts with fresh storage and fails on browser errors; expectations are
-derived from the seeded payload rather than hard-coded totals.
+derived from the fixture payload rather than hard-coded totals.
 
 ```bash
 flutter build web --release
@@ -55,11 +55,10 @@ npx playwright install chromium
 npm test            # add --headed to watch
 ```
 
-`npm test` starts `e2e/serve.mjs` itself when nothing serves `127.0.0.1:8088`; locally a server
-already running there is reused, while CI (`CI=true`) always starts its own. Run against a deployed
-build with `BASE_URL=https://... npm test` (no server is started). Final screenshots, failure
-screenshots and traces land in `build/e2e/test-results/`; a failed CI run uploads them as the
-`brewlog-e2e-artifacts` artifact.
+`npm test` starts `e2e/serve.mjs` itself when nothing serves `127.0.0.1:8088`; a server already
+running there is reused. Run against a deployed build with `BASE_URL=https://... npm test` (no
+server is started). Final screenshots, failure screenshots and traces land in
+`build/e2e/test-results/`. The suite is local-only — it is not part of GitHub Actions.
 
 ## Where things live
 
@@ -67,7 +66,7 @@ screenshots and traces land in `build/e2e/test-results/`; a failed CI run upload
 lib/
   main.dart            entry point, theme + light/dark/auto wiring, 430 px cap on wide screens
   theme.dart           BrewColors ThemeExtension (design tokens) + text styles + page transitions
-  models.dart          Entry, Bean, AppSettings, seed data, method/roast/process lists
+  models.dart          Entry, Bean, AppSettings, method/roast/process lists
   store.dart           AppStore (ChangeNotifier) + StoreScope (InheritedNotifier)
   fmt.dart             rupiah/date formatting
   screens/             shell (nav, scaffold, quick add) + one file per screen
@@ -100,7 +99,7 @@ routes) and `fadeThroughRoute` in `screens/shell.dart` (cross fade for bottom na
 
 One `AppStore extends ChangeNotifier`, exposed through `StoreScope` (`of(context)` to read and
 rebuild, `read(context)` to write). Persisted as one JSON document in `shared_preferences` under
-`brewlog-v1`. First launch seeds demo data relative to today, so charts are never empty.
+`brewlog-v1`. First launch starts empty and asks for a name and email before opening the shell.
 
 Brew entries carry an optional `photos` gallery (schema v3). Photos are picked with
 `image_picker` (gallery/file picker, multi-select) and stored inline on the entry as compressed
@@ -114,8 +113,9 @@ photos), so heavy galleries should be backed up/exported. iOS needs
 
 - `.github/workflows/ci.yml` on every push / PR: analyze (`--no-fatal-infos`), test, build web
   (+ hash entrypoint, upload artifact `brewlog-web`), build Android APK (upload artifact
-  `brewlog-apk`), build the iOS Simulator app on `macos-latest`, and run the Playwright E2E
-  suite against the web build.
+  `brewlog-apk`). The Playwright E2E suite runs locally only (`cd e2e && npm test`).
+- `.github/workflows/ios.yml` on manual dispatch only: build the iOS Simulator app on
+  `macos-latest` (kept out of `ci.yml` because the macOS runner queue is slow).
 - `.github/workflows/release.yml` on any `v*` tag (or manual dispatch): verify, build APK, AAB
   and web zip, publish a GitHub Release with all three assets.
 

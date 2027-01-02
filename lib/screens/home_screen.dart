@@ -26,7 +26,7 @@ class HomeScreen extends StatelessWidget {
     final st = streaksOf(store.entries, now);
     final days = lastNDays(store.entries, 91, now);
     final activeBeans = store.beans.where((b) => !b.archived).toList();
-    final firstName = store.settings.name.split(' ').first;
+    final firstName = store.settings.name.trim().split(' ').first;
 
     return ScreenScaffold(
       content: Column(
@@ -57,7 +57,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 6),
-          Text('${greeting(now)}, $firstName. The kettle is already warm.', style: TextStyle(fontSize: 13.5, color: c.muted)),
+          Text('${greeting(now)}, ${firstName.isEmpty ? 'friend' : firstName}. The kettle is already warm.', style: TextStyle(fontSize: 13.5, color: c.muted)),
           const SizedBox(height: 20),
           _Overview(sum: sum, monthLabel: kMonthsLong[now.month - 1].toUpperCase(), onInsights: () => shell.go(3)),
           const SizedBox(height: 16),
@@ -72,30 +72,48 @@ class HomeScreen extends StatelessWidget {
           ]),
           const SizedBox(height: 24),
           SectionHead('Your beans', badges: [Pill('${activeBeans.length} active', tone: PillTone.green)], linkLabel: 'Manage →', onLink: () => shell.go(1)),
-          SizedBox(
-            // 206 leaves room for the bean card's own content (image, name,
-            // progress bar, stock row) at the default text size.
-            height: 206,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.zero,
-              itemCount: activeBeans.length > 4 ? 4 : activeBeans.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (ctx, i) => _BeanCard(bean: activeBeans[i], onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BeanDetailScreen(beanId: activeBeans[i].id)))),
+          if (activeBeans.isEmpty)
+            CardBox(
+              child: Row(children: [
+                Icon(Icons.inventory_2_outlined, size: 20, color: c.muted),
+                const SizedBox(width: 10),
+                Expanded(child: Text('No beans yet. Add your first bag to start tracking stock.', style: TextStyle(fontSize: 12.5, height: 1.4, color: c.muted))),
+              ]),
+            )
+          else
+            SizedBox(
+              // 206 leaves room for the bean card's own content (image, name,
+              // progress bar, stock row) at the default text size.
+              height: 206,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.zero,
+                itemCount: activeBeans.length > 4 ? 4 : activeBeans.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (ctx, i) => _BeanCard(bean: activeBeans[i], onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BeanDetailScreen(beanId: activeBeans[i].id)))),
+              ),
             ),
-          ),
           const SizedBox(height: 24),
           SectionHead('Recent brews', linkLabel: 'See journal →', onLink: () => shell.goJournal('Timeline', null)),
-          SizedBox(
-            height: 200,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.zero,
-              itemCount: store.entries.length > 6 ? 6 : store.entries.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (ctx, i) => _RecentCard(entry: store.entries[i]),
+          if (store.entries.isEmpty)
+            CardBox(
+              child: Row(children: [
+                Icon(Icons.coffee_outlined, size: 20, color: c.muted),
+                const SizedBox(width: 10),
+                Expanded(child: Text('No brews or café cups yet. Tap + or a quick action to log your first cup.', style: TextStyle(fontSize: 12.5, height: 1.4, color: c.muted))),
+              ]),
+            )
+          else
+            SizedBox(
+              height: 200,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.zero,
+                itemCount: store.entries.length > 6 ? 6 : store.entries.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (ctx, i) => _RecentCard(entry: store.entries[i]),
+              ),
             ),
-          ),
         ],
       ),
     );

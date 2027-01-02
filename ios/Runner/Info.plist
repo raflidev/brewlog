@@ -26,8 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Brewlog uses the camera to photograph coffee packaging and café cups.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Brewlog needs access to your photos so you can attach them to a brew log.</string>
+	<string>Brewlog lets you choose photos of coffee packaging, brew galleries and café cups from your library.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
